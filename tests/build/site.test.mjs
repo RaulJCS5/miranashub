@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { ELEMENT_NODE, parse, walkSync } from "ultrahtml";
 import { querySelectorAll } from "ultrahtml/selector";
 import { collectionPath, dollPath } from "../../src/features/catalog/paths.ts";
+import { officialSiteOrigin } from "../../src/lib/site-origin.mjs";
 import { contentFixture, editorialRoutes } from "../content-fixtures.mjs";
 
 const dist = new URL("../../dist/", import.meta.url);
@@ -288,4 +289,91 @@ test("robots, canónicos e sitemap são coerentes com a origem do build", async 
     )
   ).flat();
   assert.deepEqual(sitemapUrls.sort(), canonicals.sort());
+});
+
+test("o artefacto pode ser servido estaticamente na Cloudflare Pages", async () => {
+  const headers = await readFile(new URL("_headers", dist), "utf8");
+  const redirects = await readFile(new URL("_redirects", dist), "utf8");
+  const home = await document("/");
+  const canonical = attributes(home, 'link[rel="canonical"]', "href")[0];
+  const global = headers.split(/\r?\n\r?\n/)[0];
+
+  if (process.env.CF_PAGES === "1") {
+    assert.equal(Boolean(canonical), process.env.CF_PAGES_BRANCH === "main");
+  }
+
+  assert.match(global, /Content-Security-Policy: .*frame-ancestors 'none'/);
+  assert.doesNotMatch(global, /'unsafe-inline'/);
+  assert.match(global, /Cache-Control: public, max-age=0, must-revalidate/);
+  assert.match(
+    headers,
+    /\/_astro\/\*\r?\n {2}! Cache-Control\r?\n {2}Cache-Control: public, max-age=31536000, immutable/,
+  );
+  assert.ok(
+    headers.includes(
+      `${officialSiteOrigin}/*\n  Strict-Transport-Security: max-age=31536000`,
+    ),
+  );
+  assert.ok(
+    headers.includes("https://:project.pages.dev/*\n  X-Robots-Tag: noindex"),
+  );
+  assert.ok(
+    headers.includes(
+      "https://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex",
+    ),
+  );
+  assert.equal(global.includes("X-Robots-Tag: noindex"), !canonical);
+  assert.match(redirects, /^\/sitemap\.xml \/sitemap-index\.xml 301$/m);
+
+  const files = await readdir(dist, { recursive: true });
+  assert.equal(
+    files.some((file) => file.startsWith("node_modules/")),
+    false,
+  );
+  assert.equal(
+    files.some((file) =>
+      /(?:^|\/)(?:\.env[^/]*|_worker\.js|package(?:-lock)?\.json)(?:$|\/)/.test(
+        file,
+      ),
+    ),
+    false,
+  );
+  assert.equal(files.includes("sitemap-index.xml"), Boolean(canonical));
+  if (canonical) assert.equal(canonical, `${officialSiteOrigin}/`);
+
+  for (const route of routes) {
+    const markup = await readFile(new URL(pageFile(route), dist), "utf8");
+    assert.doesNotMatch(
+      markup,
+      /(?:localhost|127\.0\.0\.1|file:\/\/|\/home\/|miranas\.example\.invalid)\b/,
+      route,
+    );
+    const tree = parse(markup);
+    assert.ok(
+      attributes(tree, 'link[rel="stylesheet"]', "href").length > 0,
+      route,
+    );
+    assert.deepEqual(querySelectorAll(tree, "style"), [], route);
+    assert.deepEqual(querySelectorAll(tree, "[style]"), [], route);
+    assert.ok(
+      attributes(tree, "script", "type").every(
+        (type) => type === "application/ld+json",
+      ),
+      route,
+    );
+    const [robots] = attributes(tree, 'meta[name="robots"]', "content");
+    if (!canonical) assert.equal(robots, "noindex,follow", route);
+    const indexes = canonical && robots === "index,follow";
+    const expected = indexes ? [new URL(route, officialSiteOrigin).href] : [];
+    assert.deepEqual(
+      attributes(tree, 'link[rel="canonical"]', "href"),
+      expected,
+      route,
+    );
+    assert.deepEqual(
+      attributes(tree, 'meta[property="og:url"]', "content"),
+      expected,
+      route,
+    );
+  }
 });
