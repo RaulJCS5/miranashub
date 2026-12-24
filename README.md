@@ -4,7 +4,7 @@ Montra editorial das Miranas, bonecas de tecido feitas à mão por duas artesãs
 
 ## Desenvolvimento
 
-Usa a versão Node LTS em `.nvmrc` e npm 10. Se ainda não houver `package-lock.json`, ou se as versões em `package.json` tiverem sido atualizadas, executa `npm install` e inclui o lockfile atualizado no PR. Nos checkouts com lockfile sincronizado, usa `npm ci`. O projeto fixa o Vitest 5.1.2 para evitar uma falha do npm 10 ao resolver Vite e Vitest 4.1 na primeira instalação.
+Usa Node 22.24.0 e npm 10.9.9, fixados em `.nvmrc` e `package.json`. Se ainda não houver `package-lock.json`, ou se as versões em `package.json` tiverem sido atualizadas, executa `npm install` e inclui o lockfile atualizado no PR. Nos checkouts com lockfile sincronizado, usa `npm ci`. O projeto fixa o Vitest 5.1.2 para evitar uma falha do npm 10 ao resolver Vite e Vitest 4.1 na primeira instalação.
 
 ```sh
 nvm use
@@ -12,17 +12,18 @@ npm ci
 npm run dev
 ```
 
-| Comando                | Resultado                                           |
-| ---------------------- | --------------------------------------------------- |
-| `npm run build`        | Gera o site em `dist/`.                             |
-| `npm run preview`      | Serve o último build localmente.                    |
-| `npm run lint`         | Verifica o código com ESLint.                       |
-| `npm run format`       | Aplica a formatação do projeto.                     |
-| `npm run format:check` | Verifica a formatação.                              |
-| `npm run check`        | Verifica os tipos e os componentes Astro.           |
-| `npm test`             | Executa os testes unitários.                        |
-| `npm run test:build`   | Confirma catálogo, links, imagens e SEO em `dist/`. |
-| `npm run test:e2e`     | Testa o build em Chromium, Firefox e WebKit.        |
+| Comando                | Resultado                                                |
+| ---------------------- | -------------------------------------------------------- |
+| `npm run build:pages`  | Instala pelo lockfile, gera o site e valida o artefacto. |
+| `npm run build`        | Gera o site em `dist/`.                                  |
+| `npm run preview`      | Serve o último build localmente.                         |
+| `npm run lint`         | Verifica o código com ESLint.                            |
+| `npm run format`       | Aplica a formatação do projeto.                          |
+| `npm run format:check` | Verifica a formatação.                                   |
+| `npm run check`        | Verifica os tipos e os componentes Astro.                |
+| `npm test`             | Executa os testes unitários.                             |
+| `npm run test:build`   | Confirma catálogo, links, imagens e SEO em `dist/`.      |
+| `npm run test:e2e`     | Testa o build em Chromium, Firefox e WebKit.             |
 
 Antes dos testes do build e dos E2E executa `npm run build`. Para os E2E, instala também os browsers com `npx playwright install chromium firefox webkit`. Antes do primeiro PR, executa também `npm run format` com as dependências instaladas.
 
@@ -35,7 +36,7 @@ Antes dos testes do build e dos E2E executa `npm run build`. Para os E2E, instal
 - [Sistema de design](docs/design/DESIGN_SYSTEM.md)
 - [Contribuir](CONTRIBUTING.md)
 - [GitHub e regras da main](docs/deployment/GITHUB_RULESETS.md)
-- [Publicar através do Cloudflare Pages](docs/deployment/CLOUDFLARE_PAGES.md)
+- [Publicar através do Cloudflare Pages](docs/DEPLOYMENT.md)
 - [Evolução do projeto](docs/roadmap/ROADMAP.md)
 
 ## Validação das dependências
