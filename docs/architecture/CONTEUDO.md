@@ -12,7 +12,7 @@
 
 1. Cria um JSON a partir de `src/content/collections/natal.json` e atualiza o ID, slug, título, descrição e imagem.
 2. Se a coleção for sazonal, define `"seasonal": true`. Ordena as coleções publicadas com `order`. A primeira coleção sazonal com peças publicadas é destacada no início.
-3. Introduz `collectionId` com o ID da coleção nas fichas relevantes. Publica a coleção e pelo menos uma boneca associada. Revê `/colecoes/`, `/colecoes/<slug>/` e, para uma coleção sazonal, `/epocas-especiais/`.
+3. Introduz `collectionId` com o ID da coleção nas fichas relevantes. Publica a coleção e pelo menos uma boneca associada. Revê `/colecoes/`, `/colecoes/<slug>/` e, para uma coleção sazonal, `/epocas-especiais/`. A página da coleção começa pelos cartões das bonecas. Uma fotografia já usada num cartão da mesma coleção é apresentada uma única vez nessa página.
 
 ## Fotografias entregues
 

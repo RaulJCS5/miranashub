@@ -27,6 +27,10 @@ interface Props {
 }
 
 const { collection, dolls } = Astro.props;
+const cardImages = new Set(dolls.map((doll) => doll.images[0].src.src));
+const gallery = collection.images.filter(
+  (image) => !cardImages.has(image.src.src),
+);
 ---
 
 <BaseLayout
@@ -38,14 +42,23 @@ const { collection, dolls } = Astro.props;
     title={collection.title}
     description={collection.description}
   />
-  <div class="shell collection-gallery">
-    {
-      collection.images.map((image) => (
-        <DollPhoto image={image} sizes="(max-width: 760px) 90vw, 560px" />
-      ))
-    }
-  </div>
   <section class="shell listing" aria-label="Bonecas da coleção">
     <DollGrid dolls={dolls} />
   </section>
+  {
+    gallery.length > 0 && (
+      <section
+        class="shell collection-gallery"
+        aria-label="Fotografias da coleção"
+      >
+        {gallery.map((image) => (
+          <DollPhoto
+            image={image}
+            sizes="(max-width: 640px) 90vw, 560px"
+            framed
+          />
+        ))}
+      </section>
+    )
+  }
 </BaseLayout>

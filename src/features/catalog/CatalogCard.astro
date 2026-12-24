@@ -1,0 +1,24 @@
+---
+import ActionLink from "../../components/ui/ActionLink.astro";
+import DollPhoto from "./DollPhoto.astro";
+import type { Doll } from "./repository";
+
+interface Props {
+  item: Pick<Doll, "title" | "description" | "images">;
+  href: string;
+  priority: boolean;
+}
+
+const { item, href, priority } = Astro.props;
+---
+
+<li class="catalog-card">
+  <DollPhoto
+    image={item.images[0]}
+    sizes="(max-width: 640px) 90vw, (max-width: 900px) 44vw, min(28vw, 380px)"
+    priority={priority}
+    framed
+  />
+  <h2><ActionLink href={href}>{item.title}</ActionLink></h2>
+  <p>{item.description}</p>
+</li>
