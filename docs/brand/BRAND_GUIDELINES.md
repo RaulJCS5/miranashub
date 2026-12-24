@@ -6,9 +6,10 @@ A assinatura é «Só têm olhos, porque falam com o coração.». O PNG canóni
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `logo-pink.svg`             | Símbolo principal do site e favicon em interfaces claras.                                                            |
 | `logo-white.svg`            | Símbolo para superfícies escuras ou coloridas.                                                                       |
-| `favicon.svg`               | Variante branca para separadores com suporte SVG.                                                                    |
-| `favicon.ico`               | Alternativa branca com fotogramas de 16, 32 e 48 px.                                                                 |
+| `tab-icon.svg`              | Variante branca para separadores em interfaces escuras.                                                              |
 | `apple-touch-icon.png`      | Variante rosa de 180 × 180 px para atalhos Apple. O dispositivo pode compor a transparência com o seu próprio fundo. |
+
+`public/favicon.ico` serve de alternativa na raiz do site e contém imagens de 16, 32 e 48 px.
 
 O rosa `#F09FD1` corresponde à cor dominante nas margens da referência. As variantes têm a mesma geometria e usam apenas o traço vetorial, o coração e um enquadramento quadrado que contém a boneca dentro do círculo inscrito. Nos ícones pequenos, o coração e os olhos podem ficar subtis devido à resolução.
 

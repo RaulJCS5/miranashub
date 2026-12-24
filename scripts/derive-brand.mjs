@@ -205,7 +205,7 @@ const whiteLogo = svg(white);
 await Promise.all([
   writeFile(new URL("logo-pink.svg", output), pinkLogo),
   writeFile(new URL("logo-white.svg", output), whiteLogo),
-  writeFile(new URL("favicon.svg", output), whiteLogo),
-  writeFile(new URL("favicon.ico", output), await ico(whiteLogo)),
+  writeFile(new URL("tab-icon.svg", output), whiteLogo),
+  writeFile(new URL("../favicon.ico", output), await ico(whiteLogo)),
   writeFile(new URL("apple-touch-icon.png", output), await png(pinkLogo, 180)),
 ]);
