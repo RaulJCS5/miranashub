@@ -24,7 +24,7 @@ const pageTitle = home ? title : `${title} | Miranas`;
 const canonical =
   Astro.site && !noIndex ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const social =
-  Astro.site && image
+  canonical && image
     ? await getImage({
         src: image.src,
         width: Math.min(900, image.src.width),
@@ -89,6 +89,22 @@ const socialUrl =
       )
     }
     {socialUrl && image && <meta property="og:image:alt" content={image.alt} />}
+    {
+      social && (
+        <meta
+          property="og:image:width"
+          content={String(social.attributes.width)}
+        />
+      )
+    }
+    {
+      social && (
+        <meta
+          property="og:image:height"
+          content={String(social.attributes.height)}
+        />
+      )
+    }
     {
       structuredData && (
         <script

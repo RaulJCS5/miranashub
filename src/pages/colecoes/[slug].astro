@@ -38,6 +38,12 @@ const gallery = collection.images.filter(
   description={collection.description}
   image={collection.images[0]}
 >
+  <nav class="shell page-back collection-back" aria-label="Percurso">
+    <a href={collection.seasonal ? "/epocas-especiais/" : "/colecoes/"}>
+      <span aria-hidden="true">←</span>
+      {collection.seasonal ? "Épocas especiais" : "Coleções"}
+    </a>
+  </nav>
   <EditorialIntro
     title={collection.title}
     description={collection.description}

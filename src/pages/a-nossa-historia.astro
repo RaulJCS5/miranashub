@@ -2,11 +2,16 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ActionLink from "../components/ui/ActionLink.astro";
 import { signature, siteDescription } from "../lib/brand";
+import { getCatalog } from "../features/catalog/repository";
+
+const { dolls } = await getCatalog();
+const image = (dolls.find(({ featured }) => featured) ?? dolls[0])?.images[0];
 ---
 
 <BaseLayout
   title="A nossa história"
   description="Conhece o projeto familiar de duas artesãs que fazem as bonecas de tecido Miranas."
+  image={image}
 >
   <article class="shell article-page family-section">
     <div class="family-mark" aria-hidden="true">

@@ -1,5 +1,4 @@
 ---
-import ActionLink from "../../components/ui/ActionLink.astro";
 import DollPhoto from "./DollPhoto.astro";
 import type { Doll } from "./repository";
 
@@ -7,18 +6,32 @@ interface Props {
   item: Pick<Doll, "title" | "description" | "images">;
   href: string;
   priority: boolean;
+  headingLevel?: 2 | 3;
+  sizes?: string;
 }
 
-const { item, href, priority } = Astro.props;
+const {
+  item,
+  href,
+  priority,
+  headingLevel = 2,
+  sizes = "(max-width: 640px) 90vw, (max-width: 900px) 44vw, min(28vw, 380px)",
+} = Astro.props;
+const Heading = headingLevel === 3 ? "h3" : "h2";
 ---
 
 <li class="catalog-card">
-  <DollPhoto
-    image={item.images[0]}
-    sizes="(max-width: 640px) 90vw, (max-width: 900px) 44vw, min(28vw, 380px)"
-    priority={priority}
-    framed
-  />
-  <h2><ActionLink href={href}>{item.title}</ActionLink></h2>
+  <a class="card-link" href={href} aria-label={item.title}>
+    <DollPhoto
+      image={item.images[0]}
+      sizes={sizes}
+      priority={priority}
+      showCaption={false}
+      framed
+    />
+    <Heading class="card-title"
+      >{item.title} <span aria-hidden="true">→</span></Heading
+    >
+  </a>
   <p>{item.description}</p>
 </li>

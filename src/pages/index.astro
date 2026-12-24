@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ActionLink from "../components/ui/ActionLink.astro";
 import ScrollEntrance from "../components/animations/ScrollEntrance.astro";
+import DollGrid from "../features/catalog/DollGrid.astro";
 import DollPhoto from "../features/catalog/DollPhoto.astro";
 import PhotoDetail from "../features/storytelling/PhotoDetail.astro";
 import { getCatalog } from "../features/catalog/repository";
@@ -10,9 +11,17 @@ import { siteDescription } from "../lib/brand";
 
 const { dolls, collections } = await getCatalog();
 const season = collections.find(({ seasonal }) => seasonal);
+const seasonalDolls = season
+  ? dolls.filter(({ collectionId }) => collectionId === season.id)
+  : [];
 const featured = dolls.find(({ featured }) => featured) ?? dolls[0];
 const firstPhoto = featured?.images[0];
 const detail = dolls.find(({ id }) => id === "miranas-bailarina")?.images[0];
+
+// Looks distintos da peça de abertura, escolhidos entre as criações publicadas.
+const selection = ["vestido-marfim", "vestido-vermelho-floral", "vestido-roxo"]
+  .map((slug) => dolls.find((doll) => doll.slug === slug && doll !== featured))
+  .filter((doll) => doll !== undefined);
 ---
 
 <BaseLayout
@@ -22,6 +31,7 @@ const detail = dolls.find(({ id }) => id === "miranas-bailarina")?.images[0];
   home
 >
   <ScrollEntrance />
+
   <section class="shell hero" aria-labelledby="assinatura">
     <div class="hero-copy">
       <p class="eyebrow">
@@ -31,44 +41,91 @@ const detail = dolls.find(({ id }) => id === "miranas-bailarina")?.images[0];
         Só têm olhos, <em>porque falam com o coração.</em>
       </h1>
       <p class="hero-description">
-        Duas artesãs da mesma família cosem as Miranas à mão, da primeira
-        costura à roupa e aos acessórios.
+        Duas artesãs da mesma família cosem as Miranas, da primeira costura à
+        roupa e aos acessórios.
       </p>
-      <ActionLink href="/bonecas/" style="button"
-        >Descobrir as Miranas</ActionLink
-      >
+      <div class="hero-actions">
+        <ActionLink href="/bonecas/" style="button"
+          >Descobrir as Miranas</ActionLink
+        >
+        <ActionLink href="/colecoes/">Ver coleções</ActionLink>
+      </div>
     </div>
     {
       featured && firstPhoto && (
-        <div class="hero-stage">
-          <DollPhoto
-            image={firstPhoto}
-            sizes="(max-width: 760px) 86vw, (max-width: 1200px) 44vw, 500px"
-            priority
-            framed
-            class="hero-photo"
+        <DollPhoto
+          image={firstPhoto}
+          sizes="(max-width: 760px) calc(90vw - 1rem), (max-width: 1280px) 42vw, 540px"
+          candidateWidths={[320, 360, 540, 720, 960]}
+          priority
+          framed
+          class="hero-photo"
+        >
+          <a
+            slot="caption"
+            class="hero-creation"
+            href={dollPath(featured.slug)}
           >
-            <a
-              slot="caption"
-              class="hero-creation"
-              href={dollPath(featured.slug)}
-            >
-              {featured.title} <span aria-hidden="true">↗</span>
-            </a>
-          </DollPhoto>
-          <span class="hero-mark" aria-hidden="true">
-            <img src="/brand/logo-pink.svg" width="76" height="76" alt="" />
-          </span>
-        </div>
+            {featured.title} <span aria-hidden="true">→</span>
+          </a>
+        </DollPhoto>
       )
     }
   </section>
+
+  {
+    selection.length > 0 && (
+      <section class="home-creations" aria-labelledby="criacao">
+        <div class="shell">
+          <div class="section-heading">
+            <div>
+              <h2 id="criacao">
+                As nossas <em>criações.</em>
+              </h2>
+              <p>Vê os tecidos, as roupas e os pormenores de cada boneca.</p>
+            </div>
+            <ActionLink href="/bonecas/">Ver todas as bonecas</ActionLink>
+          </div>
+          <DollGrid
+            dolls={selection}
+            headingLevel={3}
+            prioritizeFirst={false}
+            sizes="(max-width: 900px) 44vw, min(28vw, 380px)"
+          />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    season && seasonalDolls.length > 0 && (
+      <section class="season-band" aria-labelledby="epocas">
+        <div class="shell season-grid">
+          <div class="season-copy" data-scroll>
+            <a class="eyebrow section-label" href="/epocas-especiais/">
+              Épocas especiais
+            </a>
+            <h2 id="epocas">{season.title}</h2>
+            <p>{season.description}</p>
+            <ActionLink href={collectionPath(season.slug)}>
+              Ver a coleção de {season.title}
+            </ActionLink>
+          </div>
+          <DollGrid
+            dolls={seasonalDolls}
+            headingLevel={3}
+            prioritizeFirst={false}
+            sizes="(max-width: 820px) 44vw, min(29vw, 365px)"
+          />
+        </div>
+      </section>
+    )
+  }
 
   <section class="story-band" aria-labelledby="pormenores">
     <div class="shell story-grid">
       {detail && <PhotoDetail src={detail.src} />}
       <div class="story-copy" data-scroll>
-        <p class="eyebrow"><span aria-hidden="true"></span> O processo</p>
         <h2 id="pormenores">O cuidado vê-se <em>nos pormenores.</em></h2>
         <p>
           Um coração bordado, as pregas do tule, as fitas nos pés. Na Bailarina,
@@ -79,35 +136,7 @@ const detail = dolls.find(({ id }) => id === "miranas-bailarina")?.images[0];
     </div>
   </section>
 
-  {
-    season && (
-      <section class="season-band" aria-labelledby="epocas">
-        <div class="shell season-grid">
-          <div class="season-copy" data-scroll>
-            <p class="eyebrow">
-              <span aria-hidden="true" /> Épocas especiais
-            </p>
-            <h2 id="epocas">{season.title}</h2>
-            <p>{season.description}</p>
-            <ActionLink href={collectionPath(season.slug)}>
-              Ver a coleção de {season.title}
-            </ActionLink>
-            <a class="season-all" href="/epocas-especiais/">
-              Explorar épocas especiais
-            </a>
-          </div>
-          <DollPhoto
-            image={season.images[0]}
-            sizes="(max-width: 760px) 90vw, 430px"
-            framed
-            class="season-photo"
-          />
-        </div>
-      </section>
-    )
-  }
-
-  <section class="shell family-section" aria-labelledby="familia">
+  <section class="shell family-section home-family" aria-labelledby="familia">
     <div class="family-mark" aria-hidden="true">
       <img
         src="/brand/logo-pink.svg"
@@ -118,7 +147,6 @@ const detail = dolls.find(({ id }) => id === "miranas-bailarina")?.images[0];
       />
     </div>
     <div data-scroll>
-      <p class="eyebrow"><span aria-hidden="true"></span> A nossa história</p>
       <h2 id="familia">Um projeto <em>em família.</em></h2>
       <p>
         As Miranas nascem do trabalho de duas artesãs da mesma família. São elas

@@ -6,9 +6,12 @@ import type { Doll } from "./repository";
 
 interface Props {
   dolls: Doll[];
+  headingLevel?: 2 | 3;
+  prioritizeFirst?: boolean;
+  sizes?: string;
 }
 
-const { dolls } = Astro.props;
+const { dolls, headingLevel, prioritizeFirst = true, sizes } = Astro.props;
 ---
 
 {
@@ -18,7 +21,9 @@ const { dolls } = Astro.props;
         <CatalogCard
           item={doll}
           href={dollPath(doll.slug)}
-          priority={index === 0}
+          priority={prioritizeFirst && index === 0}
+          headingLevel={headingLevel}
+          sizes={sizes}
         />
       ))}
     </ul>
