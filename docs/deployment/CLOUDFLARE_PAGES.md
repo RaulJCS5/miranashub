@@ -19,6 +19,12 @@ Deixa a integração instalar as dependências a partir do lockfile verificado. 
 3. Faz um novo deploy, verifica o domínio, os redirecionamentos pretendidos, `/robots.txt`, `/sitemap-index.xml`, uma página inexistente e os cabeçalhos em `public/_headers`.
 4. Confirma o cabeçalho `X-Robots-Tag: noindex` num preview. Restringe a visibilidade dos previews com Cloudflare Access se o acesso precisar de ser privado. Consulta a [documentação de previews](https://developers.cloudflare.com/pages/configuration/preview-deployments/).
 
+## Verificar o catálogo depois de um deploy
+
+Compara `/colecoes/natal/` no preview do commit e no domínio de produção. Ambos os endereços devem servir os cartões das duas bonecas de Natal. Confirma o commit ativo em **Deployments** e verifica o estado HTTP dos endereços das fichas e das imagens.
+
+Os ficheiros com hash em `/_astro/` usam cache imutável. O projeto deixa a política do HTML a cargo do Pages. Se apenas o domínio personalizado servir uma versão anterior do catálogo, verifica se existe uma regra de cache da zona a forçar a retenção de HTML. [Comportamento do Pages ao servir ficheiros](https://developers.cloudflare.com/pages/configuration/serving-pages/) · [Diagnóstico de publicações](https://developers.cloudflare.com/pages/configuration/debugging-pages/).
+
 ## Recuperação
 
 Em **Deployments**, seleciona um deploy anterior de produção confirmado e usa **Rollback**. Valida a URL de produção e prepara um PR para corrigir o estado da main, que continua a determinar o próximo deploy.

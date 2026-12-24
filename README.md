@@ -12,23 +12,25 @@ npm ci
 npm run dev
 ```
 
-| Comando                | Resultado                                 |
-| ---------------------- | ----------------------------------------- |
-| `npm run build`        | Gera o site em `dist/`.                   |
-| `npm run preview`      | Serve o último build localmente.          |
-| `npm run lint`         | Verifica o código com ESLint.             |
-| `npm run format`       | Aplica a formatação do projeto.           |
-| `npm run format:check` | Verifica a formatação.                    |
-| `npm run check`        | Verifica os tipos e os componentes Astro. |
-| `npm test`             | Executa os testes unitários.              |
-| `npm run test:e2e`     | Testa o build estático em Chromium.       |
+| Comando                | Resultado                                           |
+| ---------------------- | --------------------------------------------------- |
+| `npm run build`        | Gera o site em `dist/`.                             |
+| `npm run preview`      | Serve o último build localmente.                    |
+| `npm run lint`         | Verifica o código com ESLint.                       |
+| `npm run format`       | Aplica a formatação do projeto.                     |
+| `npm run format:check` | Verifica a formatação.                              |
+| `npm run check`        | Verifica os tipos e os componentes Astro.           |
+| `npm test`             | Executa os testes unitários.                        |
+| `npm run test:build`   | Confirma catálogo, links, imagens e SEO em `dist/`. |
+| `npm run test:e2e`     | Testa o build em Chromium, Firefox e WebKit.        |
 
-Antes dos testes E2E executa `npm run build` e `npx playwright install chromium`. Antes do primeiro PR, executa também `npm run format` com as dependências instaladas.
+Antes dos testes do build e dos E2E executa `npm run build`. Para os E2E, instala também os browsers com `npx playwright install chromium firefox webkit`. Antes do primeiro PR, executa também `npm run format` com as dependências instaladas.
 
 ## Conteúdo e publicação
 
 - [Adicionar bonecas, fotografias e coleções](docs/architecture/CONTEUDO.md)
 - [Arquitetura](docs/architecture/ARCHITECTURE.md)
+- [Auditoria do catálogo e do build](docs/quality/AUDITORIA.md)
 - [Identidade visual](docs/brand/BRAND_GUIDELINES.md)
 - [Sistema de design](docs/design/DESIGN_SYSTEM.md)
 - [Contribuir](CONTRIBUTING.md)

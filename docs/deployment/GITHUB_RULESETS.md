@@ -8,7 +8,7 @@ git commit --allow-empty -m "chore: initialize repository"
 git switch -c feature/initial-website
 ```
 
-O commit vazio é a exceção de bootstrap. Depois, inclui a implementação e o lockfile na branch de desenvolvimento. Se já existir histórico, inspeciona `git status`, `git branch` e `git remote -v` e inicia a branch a partir da base existente. Nesta sessão `.git` estava em modo só de leitura e a inicialização foi recusada. O nome indicado para a branch ainda é a intenção de integração.
+O commit vazio é a exceção de bootstrap. Depois, inclui a implementação e o lockfile na branch de desenvolvimento. Se já existir histórico, inspeciona `git status`, `git branch` e `git remote -v` e inicia a branch a partir da base existente.
 
 Com acesso de administração ao GitHub, cria um branch ruleset ativo para a `main` em **Settings → Rules → Rulesets**:
 

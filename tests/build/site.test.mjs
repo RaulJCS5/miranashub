@@ -1,0 +1,222 @@
+import assert from "node:assert/strict";
+import { readFile, readdir, stat } from "node:fs/promises";
+import { test } from "node:test";
+import { ELEMENT_NODE, parse, walkSync } from "ultrahtml";
+import { querySelectorAll } from "ultrahtml/selector";
+import { collectionPath, dollPath } from "../../src/features/catalog/paths.ts";
+import { contentFixture, editorialRoutes } from "../content-fixtures.mjs";
+
+const dist = new URL("../../dist/", import.meta.url);
+const { dolls, collections, publicDolls, publicCollections } =
+  await contentFixture();
+
+const pageFile = (route) =>
+  route.endsWith("/") ? `${route.slice(1)}index.html` : route.slice(1);
+const document = async (route) =>
+  parse(await readFile(new URL(pageFile(route), dist), "utf8"));
+const attributes = (tree, selector, name) =>
+  querySelectorAll(tree, selector).map((node) => node.attributes[name]);
+
+const routes = [
+  ...editorialRoutes,
+  ...publicDolls.map((doll) => dollPath(doll.slug)),
+  ...publicCollections.map((collection) => collectionPath(collection.slug)),
+  "/404.html",
+];
+
+test("as fotografias declaradas existem, respeitam a grafia do ficheiro e são reutilizadas nas fichas", async () => {
+  const used = new Set();
+  for (const { file, data } of [...dolls, ...collections]) {
+    for (const photo of data.images) {
+      const image = new URL(photo.src, file);
+      assert.ok((await stat(image)).isFile(), image.pathname);
+      assert.ok(
+        (await readdir(new URL("./", image))).includes(
+          decodeURIComponent(image.pathname.split("/").at(-1)),
+        ),
+        image.pathname,
+      );
+      used.add(image.href);
+    }
+  }
+
+  const assets = new URL("../../src/assets/dolls/", import.meta.url);
+  for (const entry of await readdir(assets, { withFileTypes: true })) {
+    if (entry.isFile() && /\.(?:webp|png|jpe?g|avif)$/i.test(entry.name)) {
+      assert.ok(
+        used.has(new URL(entry.name, assets).href),
+        `Fotografia sem ficha nem coleção: ${entry.name}`,
+      );
+    }
+  }
+
+  for (const doll of publicDolls) {
+    const tree = await document(dollPath(doll.slug));
+    assert.deepEqual(
+      attributes(tree, ".doll-gallery img", "alt"),
+      doll.images.map(({ alt }) => alt),
+      doll.slug,
+    );
+  }
+});
+
+test("todas as bonecas são apresentadas na montra e nas respetivas coleções", async () => {
+  const links = (tree) => attributes(tree, ".catalog-card a", "href");
+  assert.deepEqual(
+    links(await document("/bonecas/")),
+    publicDolls.map(({ slug }) => dollPath(slug)),
+  );
+  assert.deepEqual(
+    links(await document("/colecoes/")),
+    publicCollections.map(({ slug }) => collectionPath(slug)),
+  );
+  assert.deepEqual(
+    links(await document("/epocas-especiais/")),
+    publicCollections
+      .filter(({ seasonal }) => seasonal)
+      .map(({ slug }) => collectionPath(slug)),
+  );
+
+  for (const collection of publicCollections) {
+    const members = publicDolls.filter(
+      ({ collectionId }) => collectionId === collection.id,
+    );
+    const tree = await document(collectionPath(collection.slug));
+    assert.deepEqual(
+      links(tree),
+      members.map(({ slug }) => dollPath(slug)),
+      collection.slug,
+    );
+    const blocks = [];
+    walkSync(tree, (node) => {
+      if (node.type !== ELEMENT_NODE) return;
+      const classes = node.attributes.class?.split(/\s+/) ?? [];
+      if (classes.includes("catalog-grid")) blocks.push("catalog-grid");
+      if (classes.includes("collection-gallery"))
+        blocks.push("collection-gallery");
+    });
+    assert.equal(blocks[0], "catalog-grid", collection.slug);
+    const memberCovers = new Set(
+      dolls
+        .filter(({ data }) => members.includes(data))
+        .map(({ file, data }) => new URL(data.images[0].src, file).href),
+    );
+    const collectionFile = collections.find(
+      ({ data }) => data === collection,
+    ).file;
+    const expectedGallery = collection.images.filter(
+      ({ src }) => !memberCovers.has(new URL(src, collectionFile).href),
+    );
+    assert.deepEqual(
+      attributes(tree, ".collection-gallery img", "alt"),
+      expectedGallery.map(({ alt }) => alt),
+      collection.slug,
+    );
+  }
+});
+
+test("o output estático contém todas as páginas, ligações e imagens responsivas", async () => {
+  const files = await readdir(dist, { recursive: true });
+  const html = files.filter((file) => file.endsWith(".html")).sort();
+  assert.deepEqual(html, routes.map(pageFile).sort());
+  const checked = new Set();
+  const titles = new Set();
+
+  for (const route of routes) {
+    const tree = await document(route);
+    assert.deepEqual(attributes(tree, "html", "lang"), ["pt-PT"], route);
+    assert.equal(querySelectorAll(tree, "main h1").length, 1, route);
+    assert.equal(
+      querySelectorAll(tree, 'a[href="#conteudo"]').length,
+      1,
+      route,
+    );
+    const [title] = querySelectorAll(tree, "title");
+    const titleText = title?.children[0]?.value;
+    assert.ok(titleText && !titles.has(titleText), route);
+    titles.add(titleText);
+    assert.ok(
+      attributes(tree, 'meta[name="description"]', "content")[0],
+      route,
+    );
+    for (const img of querySelectorAll(tree, "img")) {
+      const { alt, width, height } = img.attributes;
+      assert.ok(
+        alt !== undefined && Number(width) > 0 && Number(height) > 0,
+        route,
+      );
+    }
+
+    const references = [
+      ...attributes(tree, "a[href]", "href"),
+      ...attributes(tree, "link[href]", "href"),
+      ...attributes(tree, "img[src]", "src"),
+      ...attributes(tree, "script[src]", "src"),
+      ...attributes(tree, 'meta[property="og:image"]', "content"),
+      ...attributes(tree, "img[srcset]", "srcset").flatMap((set) =>
+        set.split(",").map((candidate) => candidate.trim().split(/\s+/)[0]),
+      ),
+    ];
+    const canonical = attributes(tree, 'link[rel="canonical"]', "href")[0];
+    const pageUrl = new URL(
+      route,
+      canonical ?? "https://miranas.example.invalid",
+    );
+    for (const reference of references) {
+      const url = new URL(reference, pageUrl);
+      if (url.origin !== pageUrl.origin || checked.has(url.pathname)) continue;
+      assert.ok(
+        (await stat(new URL(pageFile(url.pathname), dist))).isFile(),
+        `${route}: ${reference}`,
+      );
+      checked.add(url.pathname);
+    }
+  }
+});
+
+test("robots, canónicos e sitemap são coerentes com a origem do build", async () => {
+  const robots = await readFile(new URL("robots.txt", dist), "utf8");
+  const sitemap = robots.match(/^Sitemap: (\S+)$/m)?.[1];
+  const home = await document("/");
+  const notFound = await document("/404.html");
+  assert.deepEqual(attributes(notFound, 'meta[name="robots"]', "content"), [
+    "noindex,follow",
+  ]);
+  assert.deepEqual(attributes(notFound, 'link[rel="canonical"]', "href"), []);
+
+  if (!sitemap) {
+    assert.deepEqual(attributes(home, 'meta[name="robots"]', "content"), [
+      "noindex,follow",
+    ]);
+    assert.deepEqual(attributes(home, 'link[rel="canonical"]', "href"), []);
+    return;
+  }
+
+  const origin = new URL(sitemap).origin;
+  assert.deepEqual(attributes(home, 'link[rel="canonical"]', "href"), [
+    `${origin}/`,
+  ]);
+  const index = await readFile(
+    new URL(new URL(sitemap).pathname.slice(1), dist),
+    "utf8",
+  );
+  const parts = [...index.matchAll(/<loc>(.*?)<\/loc>/g)];
+  const locations = (
+    await Promise.all(
+      parts.map(async ([, url]) =>
+        readFile(new URL(new URL(url).pathname.slice(1), dist), "utf8"),
+      ),
+    )
+  ).join("");
+  const sitemapUrls = [...locations.matchAll(/<loc>(.*?)<\/loc>/g)].map(
+    ([, url]) => url,
+  );
+  const canonicals = (
+    await Promise.all(
+      routes.map(async (route) =>
+        attributes(await document(route), 'link[rel="canonical"]', "href"),
+      ),
+    )
+  ).flat();
+  assert.deepEqual(sitemapUrls.sort(), canonicals.sort());
+});

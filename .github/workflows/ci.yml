@@ -31,5 +31,8 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+        env:
+          MIRANAS_SITE_URL: https://miranas.example.invalid
+      - run: npm run test:build
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e

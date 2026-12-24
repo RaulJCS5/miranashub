@@ -25,7 +25,11 @@ const canonical =
   Astro.site && !noIndex ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const social =
   Astro.site && image
-    ? await getImage({ src: image.src, width: 900, format: "jpeg" })
+    ? await getImage({
+        src: image.src,
+        width: Math.min(900, image.src.width),
+        format: "jpeg",
+      })
     : undefined;
 const structuredData =
   home && canonical
