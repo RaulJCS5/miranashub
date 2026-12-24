@@ -115,6 +115,60 @@ test("todas as bonecas são apresentadas na montra e nas respetivas coleções",
   }
 });
 
+test("a abertura liga a montra, apresenta a seleção e mantém as bonecas de Natal acessíveis", async () => {
+  const home = await document("/");
+  const links = (selector) => attributes(home, selector, "href");
+  assert.ok(links(".hero a").includes("/bonecas/"));
+  assert.ok(links(".hero a").includes("/colecoes/"));
+  const knownDolls = new Set(publicDolls.map(({ slug }) => dollPath(slug)));
+  const selection = links(".home-creations .card-link");
+  assert.ok(selection.every((href) => knownDolls.has(href)));
+  assert.equal(new Set(selection).size, selection.length);
+  assert.equal(
+    querySelectorAll(home, ".home-creations h3").length,
+    selection.length,
+  );
+
+  const season = publicCollections.find(({ seasonal }) => seasonal);
+  const expected = publicDolls.filter(
+    ({ collectionId }) => season && collectionId === season.id,
+  );
+  assert.deepEqual(
+    links(".season-band .card-link"),
+    expected.map(({ slug }) => dollPath(slug)),
+  );
+  assert.equal(
+    attributes(home, ".hero img[fetchpriority]", "fetchpriority").length,
+    Number(Boolean(publicDolls.length)),
+  );
+  for (const section of [".home-creations", ".season-band"]) {
+    assert.ok(
+      attributes(home, `${section} img`, "loading").every(
+        (loading) => loading === "lazy",
+      ),
+    );
+  }
+});
+
+test("cada ficha permite abrir as fotografias e encontrar os contactos", async () => {
+  for (const { slug, images } of publicDolls) {
+    const route = dollPath(slug);
+    const tree = await document(route);
+    const photos = attributes(tree, ".doll-gallery .photo-enlarge", "href");
+    assert.equal(photos.length, images.length, route);
+    assert.ok(
+      photos.every(
+        (photo) => photo.startsWith("/_astro/") && photo.endsWith(".webp"),
+      ),
+      route,
+    );
+    assert.ok(
+      attributes(tree, ".doll-intro a", "href").includes("/contactos/"),
+      route,
+    );
+  }
+});
+
 test("o output estático contém todas as páginas, ligações e imagens responsivas", async () => {
   const files = await readdir(dist, { recursive: true });
   const html = files.filter((file) => file.endsWith(".html")).sort();
@@ -139,6 +193,21 @@ test("o output estático contém todas as páginas, ligações e imagens respons
       attributes(tree, 'meta[name="description"]', "content")[0],
       route,
     );
+    const social = attributes(tree, 'meta[property="og:image"]', "content");
+    if (social.length) {
+      assert.ok(
+        attributes(tree, 'meta[property="og:image:alt"]', "content")[0],
+        route,
+      );
+      for (const dimension of ["width", "height"]) {
+        const [value] = attributes(
+          tree,
+          `meta[property="og:image:${dimension}"]`,
+          "content",
+        );
+        assert.ok(Number(value) > 0, route);
+      }
+    }
     for (const img of querySelectorAll(tree, "img")) {
       const { alt, width, height } = img.attributes;
       assert.ok(

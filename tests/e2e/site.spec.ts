@@ -80,6 +80,29 @@ test("dá acesso às duas bonecas de Natal a partir de Épocas especiais", async
   }
 });
 
+test("abre fotografias e encontra contactos a partir de uma ficha", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const season = page.getByRole("region", { name: "Natal" });
+  await expect(season.locator(".card-link")).toHaveCount(2);
+  await season.getByRole("link", { name: "Natal com fitas vermelhas" }).click();
+  await expect(page).toHaveURL("/bonecas/natal-fitas-vermelhas/");
+  const photoLink = page.getByRole("link", {
+    name: "Ver fotografia em tamanho maior",
+  });
+  const image = await photoLink.getAttribute("href");
+  expect(image).toMatch(/^\/_astro\/.+\.webp$/);
+  const response = await page.request.get(image ?? "");
+  expect(response.ok()).toBe(true);
+  expect(response.headers()["content-type"]).toContain("image/webp");
+  await page.getByRole("link", { name: "Contactos da Miranas" }).click();
+  await expect(page).toHaveURL("/contactos/");
+  await expect(
+    page.getByText("Ainda não há um canal de contacto publicado neste site."),
+  ).toBeVisible();
+});
+
 test("o menu móvel e o atalho para o conteúdo funcionam por teclado, sem JavaScript", async ({
   browser,
 }) => {
@@ -195,6 +218,20 @@ test("o menu por toque abre a coleção de Natal no perfil de iPhone", async ({
   await page.getByRole("link", { name: "Natal", exact: true }).tap();
   await expect(page).toHaveURL("/colecoes/natal/");
   await expect(page.locator(".catalog-card")).toHaveCount(2);
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/");
+  await page.locator("summary").filter({ hasText: "Menu" }).tap();
+  await expect(
+    page
+      .getByRole("navigation", { name: "Navegação principal" })
+      .getByRole("link", { name: "Contactos" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
   await context.close();
 });
 
