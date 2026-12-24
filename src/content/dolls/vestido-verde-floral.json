@@ -1,0 +1,14 @@
+{
+  "id": "miranas-vestido-verde-floral",
+  "slug": "vestido-verde-floral",
+  "title": "Vestido verde floral",
+  "description": "Uma boneca de cabelo escuro com um vestido verde florido e um laço rosa.",
+  "images": [
+    {
+      "src": "../../assets/dolls/vestido-verde-floral.webp",
+      "alt": "Boneca sentada de lado, com vestido verde floral e laço rosa."
+    }
+  ],
+  "order": 40,
+  "status": "published"
+}

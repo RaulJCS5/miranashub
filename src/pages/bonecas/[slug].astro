@@ -1,0 +1,91 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ActionLink from "../../components/ui/ActionLink.astro";
+import DollPhoto from "../../features/catalog/DollPhoto.astro";
+import { collectionPath } from "../../features/catalog/paths";
+import {
+  getCatalog,
+  type Doll,
+  type DollCollection,
+} from "../../features/catalog/repository";
+
+export const getStaticPaths = (async () => {
+  const { dolls, collections } = await getCatalog();
+  return dolls.map((doll) => ({
+    params: { slug: doll.slug },
+    props: {
+      doll,
+      collection: collections.find(({ id }) => id === doll.collectionId),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  doll: Doll;
+  collection?: DollCollection;
+}
+
+const { doll, collection } = Astro.props;
+const { title, description, images, materials, dimensions, details } = doll;
+---
+
+<BaseLayout title={title} description={description} image={images[0]}>
+  <article class="shell doll-page">
+    <nav class="page-back" aria-label="Voltar à montra">
+      <a href="/bonecas/"><span aria-hidden="true">←</span> As bonecas</a>
+    </nav>
+    <div class="doll-layout">
+      <header class="doll-intro">
+        <p class="eyebrow"><span aria-hidden="true"></span> Boneca de tecido</p>
+        <h1>{title}</h1>
+        <p class="doll-description">{description}</p>
+        {
+          (materials || dimensions) && (
+            <dl class="doll-facts">
+              {materials && (
+                <div>
+                  <dt>Materiais</dt>
+                  <dd>{materials.join(", ")}</dd>
+                </div>
+              )}
+              {dimensions && (
+                <div>
+                  <dt>Dimensões</dt>
+                  <dd>{dimensions}</dd>
+                </div>
+              )}
+            </dl>
+          )
+        }
+        {
+          details && (
+            <ul class="doll-details">
+              {details.map((detail) => (
+                <li>{detail}</li>
+              ))}
+            </ul>
+          )
+        }
+        {
+          collection && (
+            <ActionLink href={collectionPath(collection.slug)}>
+              {collection.title}
+            </ActionLink>
+          )
+        }
+      </header>
+      <section class="doll-gallery" aria-label="Galeria">
+        {
+          images.map((image, index) => (
+            <DollPhoto
+              image={image}
+              sizes="(max-width: 760px) 90vw, (max-width: 1200px) 50vw, 600px"
+              priority={index === 0}
+            />
+          ))
+        }
+      </section>
+    </div>
+  </article>
+</BaseLayout>

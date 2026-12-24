@@ -1,0 +1,14 @@
+{
+  "id": "miranas-vestido-marfim",
+  "slug": "vestido-marfim",
+  "title": "Vestido marfim",
+  "description": "Uma boneca sentada, de cabelo claro e vestido comprido em tons de marfim.",
+  "images": [
+    {
+      "src": "../../assets/dolls/vestido-marfim.webp",
+      "alt": "Boneca sentada com vestido claro, saia comprida e renda nos punhos."
+    }
+  ],
+  "order": 20,
+  "status": "published"
+}

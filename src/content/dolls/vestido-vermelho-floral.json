@@ -1,0 +1,14 @@
+{
+  "id": "miranas-vestido-vermelho-floral",
+  "slug": "vestido-vermelho-floral",
+  "title": "Vestido vermelho floral",
+  "description": "Uma boneca de cabelo escuro e encaracolado, com um vestido vermelho florido e renda clara.",
+  "images": [
+    {
+      "src": "../../assets/dolls/vestido-vermelho-floral.webp",
+      "alt": "Boneca de cabelo escuro encaracolado, com vestido vermelho florido e renda."
+    }
+  ],
+  "order": 90,
+  "status": "published"
+}

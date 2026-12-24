@@ -1,0 +1,51 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EditorialIntro from "../../components/ui/EditorialIntro.astro";
+import DollGrid from "../../features/catalog/DollGrid.astro";
+import DollPhoto from "../../features/catalog/DollPhoto.astro";
+import {
+  getCatalog,
+  type Doll,
+  type DollCollection,
+} from "../../features/catalog/repository";
+
+export const getStaticPaths = (async () => {
+  const { dolls, collections } = await getCatalog();
+  return collections.map((collection) => ({
+    params: { slug: collection.slug },
+    props: {
+      collection,
+      dolls: dolls.filter(({ collectionId }) => collectionId === collection.id),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  collection: DollCollection;
+  dolls: Doll[];
+}
+
+const { collection, dolls } = Astro.props;
+---
+
+<BaseLayout
+  title={collection.title}
+  description={collection.description}
+  image={collection.images[0]}
+>
+  <EditorialIntro
+    title={collection.title}
+    description={collection.description}
+  />
+  <div class="shell collection-gallery">
+    {
+      collection.images.map((image) => (
+        <DollPhoto image={image} sizes="(max-width: 760px) 90vw, 560px" />
+      ))
+    }
+  </div>
+  <section class="shell listing" aria-label="Bonecas da coleção">
+    <DollGrid dolls={dolls} />
+  </section>
+</BaseLayout>

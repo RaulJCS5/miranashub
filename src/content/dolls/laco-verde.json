@@ -1,0 +1,14 @@
+{
+  "id": "miranas-laco-verde",
+  "slug": "laco-verde",
+  "title": "Laço verde",
+  "description": "O laço verde destaca-se na frente do vestido claro, rematado com renda.",
+  "images": [
+    {
+      "src": "../../assets/dolls/laco-verde.webp",
+      "alt": "Pormenor da boneca de vestido claro, com laço verde e renda na saia."
+    }
+  ],
+  "order": 50,
+  "status": "published"
+}

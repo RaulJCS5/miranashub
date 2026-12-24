@@ -1,0 +1,15 @@
+{
+  "id": "miranas-natal-fitas-vermelhas",
+  "slug": "natal-fitas-vermelhas",
+  "title": "Natal com fitas vermelhas",
+  "description": "Uma boneca em forma de árvore de Natal, com enfeites coloridos, fitas vermelhas e sapatos amarelos.",
+  "images": [
+    {
+      "src": "../../assets/dolls/natal-fitas-vermelhas.webp",
+      "alt": "Boneca em forma de árvore de Natal, com fitas vermelhas nos tornozelos e sapatos amarelos."
+    }
+  ],
+  "order": 140,
+  "status": "published",
+  "collectionId": "miranas-natal"
+}

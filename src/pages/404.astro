@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import EditorialIntro from "../components/ui/EditorialIntro.astro";
+import ActionLink from "../components/ui/ActionLink.astro";
+---
+
+<BaseLayout
+  title="Página não encontrada"
+  description="A página que procuras não está disponível."
+  noIndex
+>
+  <EditorialIntro
+    title="Página não encontrada"
+    description="A página pode ter mudado de endereço."
+  />
+  <div class="shell compact-page">
+    <ActionLink href="/" style="button">Voltar ao início</ActionLink>
+  </div>
+</BaseLayout>

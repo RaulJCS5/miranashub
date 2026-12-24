@@ -1,0 +1,14 @@
+{
+  "id": "miranas-trancas-ruivas",
+  "slug": "trancas-ruivas",
+  "title": "Tranças ruivas",
+  "description": "Tranças ruivas, uma saia de renda clara e calças pretas às pintas.",
+  "images": [
+    {
+      "src": "../../assets/dolls/trancas-ruivas.webp",
+      "alt": "Boneca sentada com tranças ruivas, renda clara e calças pretas às pintas."
+    }
+  ],
+  "order": 110,
+  "status": "published"
+}

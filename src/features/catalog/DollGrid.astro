@@ -1,0 +1,33 @@
+---
+import ActionLink from "../../components/ui/ActionLink.astro";
+import DollPhoto from "./DollPhoto.astro";
+import { dollPath } from "./paths";
+import type { Doll } from "./repository";
+
+const { dolls } = Astro.props as { dolls: Doll[] };
+---
+
+{
+  dolls.length ? (
+    <ul class="catalog-grid">
+      {dolls.map((doll) => (
+        <li class="catalog-card">
+          <DollPhoto
+            image={doll.images[0]}
+            sizes="(max-width: 640px) 90vw, (max-width: 900px) 45vw, 360px"
+            framed
+          />
+          <h2>
+            <ActionLink href={dollPath(doll.slug)}>{doll.title}</ActionLink>
+          </h2>
+          <p>{doll.description}</p>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div class="empty-state">
+      <p>A montra ainda está a ser preparada.</p>
+      <ActionLink href="/a-nossa-historia/">Conhecer as Miranas</ActionLink>
+    </div>
+  )
+}

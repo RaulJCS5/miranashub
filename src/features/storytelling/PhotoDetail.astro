@@ -1,0 +1,26 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+const { src } = Astro.props as { src: ImageMetadata };
+---
+
+<figure class="detail-figure">
+  <div
+    class="photo-window detail-window"
+    role="img"
+    aria-label="Pormenor da Bailarina com um coração bordado no peito e tule rosa na cintura."
+  >
+    <Image
+      src={src}
+      width={1100}
+      widths={[720, 960, 1100]}
+      sizes="(max-width: 760px) 100vw, 65vw"
+      format="webp"
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+  <figcaption>Pormenor da fotografia original da Bailarina.</figcaption>
+</figure>

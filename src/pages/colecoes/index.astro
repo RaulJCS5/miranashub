@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EditorialIntro from "../../components/ui/EditorialIntro.astro";
+import CollectionGrid from "../../features/collections/CollectionGrid.astro";
+import { getCatalog } from "../../features/catalog/repository";
+
+const { collections } = await getCatalog();
+---
+
+<BaseLayout
+  title="Coleções"
+  description="Explora as coleções de bonecas de tecido das Miranas à medida que são publicadas."
+  noIndex={!collections.length}
+>
+  <EditorialIntro
+    title="Coleções"
+    description="As criações Miranas reunidas por coleção."
+  />
+  <section class="shell listing" aria-label="Coleções publicadas">
+    <CollectionGrid collections={collections} />
+  </section>
+</BaseLayout>

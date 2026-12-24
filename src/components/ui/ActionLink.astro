@@ -1,0 +1,13 @@
+---
+interface Props {
+  href: string;
+  style?: "button" | "text";
+}
+
+const { href, style = "text" } = Astro.props;
+---
+
+<a href={href} class:list={["action", `action--${style}`]}>
+  <slot />
+  <span aria-hidden="true">↗</span>
+</a>

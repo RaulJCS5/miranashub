@@ -1,0 +1,14 @@
+{
+  "id": "miranas-flores-e-pintas",
+  "slug": "flores-e-pintas",
+  "title": "Flores e pintas",
+  "description": "Um vestido escuro de flores com renda clara e calças às pintas.",
+  "images": [
+    {
+      "src": "../../assets/dolls/flores-e-pintas.webp",
+      "alt": "Boneca sentada numa prateleira, com vestido preto de flores e calças às pintas."
+    }
+  ],
+  "order": 130,
+  "status": "published"
+}

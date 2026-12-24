@@ -1,0 +1,14 @@
+{
+  "id": "miranas-vestido-roxo",
+  "slug": "vestido-roxo",
+  "title": "Vestido roxo",
+  "description": "Um vestido roxo estampado com remates escuros e cabelo comprido.",
+  "images": [
+    {
+      "src": "../../assets/dolls/vestido-roxo.webp",
+      "alt": "Boneca sentada com cabelo preto comprido, roupa roxa estampada e sapatos escuros."
+    }
+  ],
+  "order": 120,
+  "status": "published"
+}

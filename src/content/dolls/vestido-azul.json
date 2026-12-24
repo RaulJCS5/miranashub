@@ -1,0 +1,14 @@
+{
+  "id": "miranas-vestido-azul",
+  "slug": "vestido-azul",
+  "title": "Vestido azul",
+  "description": "Azul-claro, avental branco e um remate de renda na saia.",
+  "images": [
+    {
+      "src": "../../assets/dolls/vestido-azul.webp",
+      "alt": "Boneca de cabelo claro com vestido azul e avental branco."
+    }
+  ],
+  "order": 70,
+  "status": "published"
+}
