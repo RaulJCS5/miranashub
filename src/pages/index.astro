@@ -1,0 +1,130 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ActionLink from "../components/ui/ActionLink.astro";
+import ScrollEntrance from "../components/animations/ScrollEntrance.astro";
+import DollPhoto from "../features/catalog/DollPhoto.astro";
+import PhotoDetail from "../features/storytelling/PhotoDetail.astro";
+import { getCatalog } from "../features/catalog/repository";
+import { collectionPath, dollPath } from "../features/catalog/paths";
+import { siteDescription } from "../lib/brand";
+
+const { dolls, collections } = await getCatalog();
+const season = collections.find(({ seasonal }) => seasonal);
+const featured = dolls.find(({ featured }) => featured) ?? dolls[0];
+const firstPhoto = featured?.images[0];
+const detail = dolls.find(({ id }) => id === "miranas-bailarina")?.images[0];
+---
+
+<BaseLayout
+  title="Miranas — Bonecas de tecido feitas à mão"
+  description={siteDescription}
+  image={firstPhoto}
+  home
+>
+  <ScrollEntrance />
+  <section class="shell hero" aria-labelledby="assinatura">
+    <div class="hero-copy">
+      <p class="eyebrow">
+        <span aria-hidden="true"></span> Bonecas de tecido feitas à mão
+      </p>
+      <h1 id="assinatura">
+        Só têm olhos, <em>porque falam com o coração.</em>
+      </h1>
+      <p class="hero-description">
+        Duas artesãs da mesma família cosem as Miranas à mão, da primeira
+        costura à roupa e aos acessórios.
+      </p>
+      <ActionLink href="/bonecas/" style="button"
+        >Descobrir as Miranas</ActionLink
+      >
+    </div>
+    {
+      featured && firstPhoto && (
+        <div class="hero-stage">
+          <DollPhoto
+            image={firstPhoto}
+            sizes="(max-width: 760px) 86vw, (max-width: 1200px) 44vw, 500px"
+            priority
+            framed
+            class="hero-photo"
+          >
+            <a
+              slot="caption"
+              class="hero-creation"
+              href={dollPath(featured.slug)}
+            >
+              {featured.title} <span aria-hidden="true">↗</span>
+            </a>
+          </DollPhoto>
+          <span class="hero-seal" aria-hidden="true">
+            <img src="/brand/simbolo-mono.png" width="76" height="76" alt="" />
+          </span>
+        </div>
+      )
+    }
+  </section>
+
+  <section class="story-band" aria-labelledby="pormenores">
+    <div class="shell story-grid">
+      {detail && <PhotoDetail src={detail.src} />}
+      <div class="story-copy" data-scroll>
+        <p class="eyebrow"><span aria-hidden="true"></span> O processo</p>
+        <h2 id="pormenores">O cuidado vê-se <em>nos pormenores.</em></h2>
+        <p>
+          Um coração bordado, as pregas do tule, as fitas nos pés. Na Bailarina,
+          cada um destes pormenores faz parte da confeção.
+        </p>
+        <ActionLink href="/processo/">Conhecer o processo</ActionLink>
+      </div>
+    </div>
+  </section>
+
+  {
+    season && (
+      <section class="season-band" aria-labelledby="epocas">
+        <div class="shell season-grid">
+          <div class="season-copy" data-scroll>
+            <p class="eyebrow">
+              <span aria-hidden="true" /> Épocas especiais
+            </p>
+            <h2 id="epocas">{season.title}</h2>
+            <p>{season.description}</p>
+            <ActionLink href={collectionPath(season.slug)}>
+              Ver a coleção de {season.title}
+            </ActionLink>
+            <a class="season-all" href="/epocas-especiais/">
+              Explorar épocas especiais
+            </a>
+          </div>
+          <DollPhoto
+            image={season.images[0]}
+            sizes="(max-width: 760px) 90vw, 430px"
+            framed
+            class="season-photo"
+          />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="shell family-section" aria-labelledby="familia">
+    <div class="family-mark" aria-hidden="true">
+      <img
+        src="/brand/avatar.webp"
+        width="512"
+        height="512"
+        alt=""
+        loading="lazy"
+      />
+    </div>
+    <div data-scroll>
+      <p class="eyebrow"><span aria-hidden="true"></span> A nossa história</p>
+      <h2 id="familia">Um projeto <em>em família.</em></h2>
+      <p>
+        As Miranas nascem do trabalho de duas artesãs da mesma família. São elas
+        que dão forma às bonecas, cosem a roupa e fazem os acessórios.
+      </p>
+      <ActionLink href="/a-nossa-historia/">Ler a nossa história</ActionLink>
+    </div>
+  </section>
+</BaseLayout>

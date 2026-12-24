@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { prepareCatalog } from "../../src/features/catalog/domain";
+import { createCatalogSchemas } from "../../src/features/catalog/schemas";
+import { readSiteOrigin } from "../../src/lib/site-origin.mjs";
+
+const { doll, collection } = createCatalogSchemas(z.string().min(1));
+
+const data = {
+  id: "miranas-boneca",
+  slug: "boneca",
+  title: "Boneca",
+  description: "Boneca de tecido.",
+  images: [{ src: "boneca.webp", alt: "Boneca com roupa de tecido." }],
+};
+
+describe("validação de conteúdo", () => {
+  it("começa em rascunho e preserva o ID e slug separados", () => {
+    expect(doll.parse(data)).toMatchObject({
+      id: "miranas-boneca",
+      slug: "boneca",
+      status: "draft",
+      featured: false,
+    });
+  });
+
+  it.each([
+    { slug: "Espaço" },
+    { images: [] },
+    { images: [{ src: "x.webp", alt: " " }] },
+    { materials: [] },
+    { order: -1 },
+    { price: 99 },
+  ])("rejeita entrada inválida (%j)", (change) => {
+    expect(doll.safeParse({ ...data, ...change }).success).toBe(false);
+  });
+
+  it("permite uma coleção sazonal, com falso por omissão", () => {
+    expect(collection.parse(data).seasonal).toBe(false);
+    expect(collection.parse({ ...data, seasonal: true }).seasonal).toBe(true);
+  });
+});
+
+describe("catálogo público", () => {
+  const makeDoll = (change: Partial<z.input<typeof doll>> = {}) =>
+    doll.parse({ ...data, status: "published", ...change });
+  const holiday = collection.parse({
+    ...data,
+    id: "miranas-natal",
+    slug: "natal",
+    seasonal: true,
+    status: "published",
+  });
+
+  it("ordena as bonecas, exclui rascunhos e esconde coleções sem peças", () => {
+    const dolls = [
+      makeDoll({ slug: "outra", id: "outra", order: 20 }),
+      makeDoll({ order: 10, collectionId: holiday.id }),
+      makeDoll({ id: "oculta", slug: "oculta", status: "draft" }),
+    ];
+    const empty = { ...holiday, id: "vazia", slug: "vazia" };
+
+    const catalog = prepareCatalog(dolls, [holiday, empty]);
+    expect(catalog.dolls.map(({ slug }) => slug)).toEqual(["boneca", "outra"]);
+    expect(catalog.collections).toEqual([holiday]);
+    expect(dolls[0].slug).toBe("outra");
+  });
+
+  it("rejeita IDs e slugs duplicados", () => {
+    expect(() =>
+      prepareCatalog([makeDoll(), makeDoll({ slug: "outra" })], []),
+    ).toThrow(/ID repetido/);
+    expect(() =>
+      prepareCatalog([makeDoll(), makeDoll({ id: "outra" })], []),
+    ).toThrow(/slug repetido/);
+  });
+
+  it("rejeita referências desconhecidas e coleções em rascunho associadas a peças publicadas", () => {
+    const dolls = [makeDoll({ collectionId: holiday.id })];
+    expect(() => prepareCatalog(dolls, [])).toThrow(/desconhecida/);
+    expect(() =>
+      prepareCatalog(dolls, [{ ...holiday, status: "draft" }]),
+    ).toThrow(/rascunho/);
+  });
+});
+
+describe("origem canónica", () => {
+  it("aceita origem HTTPS opcional", () => {
+    expect(readSiteOrigin("")).toBeUndefined();
+    expect(readSiteOrigin("https://exemplo.invalid/")).toBe(
+      "https://exemplo.invalid",
+    );
+  });
+
+  it.each([
+    "http://exemplo.invalid",
+    "https://exemplo.invalid/caminho",
+    "https://exemplo.invalid/?preview",
+    "https://user@exemplo.invalid",
+  ])("rejeita %s", (value) => {
+    expect(() => readSiteOrigin(value)).toThrow(/origem HTTPS/);
+  });
+});

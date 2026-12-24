@@ -1,2 +1,43 @@
-# miranashub
-Só têm olhos, porque falam com o coração
+# MiranasHub
+
+Montra editorial das Miranas, bonecas de tecido feitas à mão por duas artesãs da mesma família. O site é escrito em português de Portugal e gera HTML estático com Astro.
+
+## Desenvolvimento
+
+Usa a versão Node LTS em `.nvmrc` e npm 10. Se ainda não houver `package-lock.json`, ou se as versões em `package.json` tiverem sido atualizadas, executa `npm install` e inclui o lockfile atualizado no PR. Nos checkouts com lockfile sincronizado, usa `npm ci`. O projeto fixa o Vitest 5.1.2 para evitar uma falha do npm 10 ao resolver Vite e Vitest 4.1 na primeira instalação.
+
+```sh
+nvm use
+npm ci
+npm run dev
+```
+
+| Comando                | Resultado                                 |
+| ---------------------- | ----------------------------------------- |
+| `npm run build`        | Gera o site em `dist/`.                   |
+| `npm run preview`      | Serve o último build localmente.          |
+| `npm run lint`         | Verifica o código com ESLint.             |
+| `npm run format`       | Aplica a formatação do projeto.           |
+| `npm run format:check` | Verifica a formatação.                    |
+| `npm run check`        | Verifica os tipos e os componentes Astro. |
+| `npm test`             | Executa os testes unitários.              |
+| `npm run test:e2e`     | Testa o build estático em Chromium.       |
+
+Antes dos testes E2E executa `npm run build` e `npx playwright install chromium`. Antes do primeiro PR, executa também `npm run format` com as dependências instaladas.
+
+## Conteúdo e publicação
+
+- [Adicionar bonecas, fotografias e coleções](docs/architecture/CONTEUDO.md)
+- [Arquitetura](docs/architecture/ARCHITECTURE.md)
+- [Identidade visual](docs/brand/BRAND_GUIDELINES.md)
+- [Sistema de design](docs/design/DESIGN_SYSTEM.md)
+- [Contribuir](CONTRIBUTING.md)
+- [GitHub e regras da main](docs/deployment/GITHUB_RULESETS.md)
+- [Publicar através do Cloudflare Pages](docs/deployment/CLOUDFLARE_PAGES.md)
+- [Evolução do projeto](docs/roadmap/ROADMAP.md)
+
+## Validação das dependências
+
+Quando atualizares dependências, executa `npm audit`, `npm run lint`, `npm run format:check`, `npm run check`, `npm test` e `npm run build`. Depois da build, valida o site com `npm run test:e2e` num ambiente que permita abrir o servidor de preview local.
+
+As revisões do Astro e do Sharp em `package.json` tratam os avisos que levaram à atualização da cadeia de build. A cadeia transitiva do SVGO tem alertas que dependem de correções a montante. O site gera ficheiros estáticos a partir de imagens locais autorizadas e não oferece submissão de imagens ou otimização a pedido.

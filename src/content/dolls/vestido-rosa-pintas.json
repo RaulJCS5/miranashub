@@ -1,0 +1,14 @@
+{
+  "id": "miranas-vestido-rosa-pintas",
+  "slug": "vestido-rosa-pintas",
+  "title": "Vestido rosa às pintas",
+  "description": "Uma boneca de cabelo comprido, com um vestido rosa às pintas e renda na saia.",
+  "images": [
+    {
+      "src": "../../assets/dolls/vestido-rosa-pintas.webp",
+      "alt": "Boneca sentada com cabelo comprido, vestido rosa às pintas e renda clara."
+    }
+  ],
+  "order": 60,
+  "status": "published"
+}

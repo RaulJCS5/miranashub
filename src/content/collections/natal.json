@@ -1,0 +1,15 @@
+{
+  "id": "miranas-natal",
+  "slug": "natal",
+  "title": "Natal",
+  "description": "Duas Miranas em forma de árvore de Natal, com enfeites coloridos e pormenores diferentes.",
+  "images": [
+    {
+      "src": "../../assets/dolls/natal-meias-riscadas.webp",
+      "alt": "Mirana de Natal com gorro vermelho, enfeites coloridos e meias às riscas."
+    }
+  ],
+  "seasonal": true,
+  "order": 10,
+  "status": "published"
+}

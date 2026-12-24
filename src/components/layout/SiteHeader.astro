@@ -1,0 +1,58 @@
+---
+import Wordmark from "../brand/Wordmark.astro";
+
+const { path } = Astro.props as { path: string };
+
+const links = [
+  { href: "/bonecas/", label: "As bonecas" },
+  { href: "/epocas-especiais/", label: "Épocas especiais" },
+  { href: "/processo/", label: "O processo" },
+  { href: "/a-nossa-historia/", label: "A nossa história" },
+  { href: "/contactos/", label: "Contactos" },
+];
+---
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <Wordmark />
+    <nav class="desktop-nav" aria-label="Navegação principal">
+      {
+        links.map(({ href, label }) => (
+          <a
+            href={href}
+            aria-current={
+              path === href
+                ? "page"
+                : path.startsWith(href)
+                  ? "location"
+                  : undefined
+            }
+          >
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+    <details class="mobile-menu">
+      <summary>Menu <span aria-hidden="true"></span></summary>
+      <nav aria-label="Navegação principal">
+        {
+          links.map(({ href, label }) => (
+            <a
+              href={href}
+              aria-current={
+                path === href
+                  ? "page"
+                  : path.startsWith(href)
+                    ? "location"
+                    : undefined
+              }
+            >
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+    </details>
+  </div>
+</header>

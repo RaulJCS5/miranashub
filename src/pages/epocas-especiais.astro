@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import EditorialIntro from "../components/ui/EditorialIntro.astro";
+import CollectionGrid from "../features/collections/CollectionGrid.astro";
+import { getCatalog } from "../features/catalog/repository";
+
+const { collections } = await getCatalog();
+const seasonal = collections.filter((collection) => collection.seasonal);
+---
+
+<BaseLayout
+  title="Épocas especiais"
+  description="Descobre as Miranas criadas para diferentes épocas do ano."
+  image={seasonal[0]?.images[0]}
+  noIndex={!seasonal.length}
+>
+  <EditorialIntro
+    title="Épocas especiais"
+    description="Miranas feitas para celebrar diferentes épocas do ano."
+  />
+  <section class="shell listing" aria-label="Coleções sazonais">
+    <CollectionGrid
+      collections={seasonal}
+      emptyMessage="Ainda não há criações sazonais publicadas."
+    />
+  </section>
+</BaseLayout>

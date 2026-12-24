@@ -1,0 +1,43 @@
+---
+import ActionLink from "../../components/ui/ActionLink.astro";
+import DollPhoto from "../catalog/DollPhoto.astro";
+import { collectionPath } from "../catalog/paths";
+import type { DollCollection } from "../catalog/repository";
+
+interface Props {
+  collections: DollCollection[];
+  emptyMessage?: string;
+}
+
+const {
+  collections,
+  emptyMessage = "Ainda não há coleções publicadas. Podes ver as peças individualmente na montra.",
+} = Astro.props;
+---
+
+{
+  collections.length ? (
+    <ul class="catalog-grid">
+      {collections.map((collection) => (
+        <li class="catalog-card">
+          <DollPhoto
+            image={collection.images[0]}
+            sizes="(max-width: 640px) 90vw, 360px"
+            framed
+          />
+          <h2>
+            <ActionLink href={collectionPath(collection.slug)}>
+              {collection.title}
+            </ActionLink>
+          </h2>
+          <p>{collection.description}</p>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div class="empty-state">
+      <p>{emptyMessage}</p>
+      <ActionLink href="/bonecas/">Ver as bonecas</ActionLink>
+    </div>
+  )
+}

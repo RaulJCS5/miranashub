@@ -1,0 +1,15 @@
+{
+  "id": "miranas-natal-meias-riscadas",
+  "slug": "natal-meias-riscadas",
+  "title": "Natal com meias riscadas",
+  "description": "Uma boneca em forma de árvore de Natal, com gorro vermelho, enfeites coloridos e meias às riscas.",
+  "images": [
+    {
+      "src": "../../assets/dolls/natal-meias-riscadas.webp",
+      "alt": "Boneca em forma de árvore de Natal, com gorro vermelho, meias riscadas e sapatos verdes."
+    }
+  ],
+  "order": 150,
+  "status": "published",
+  "collectionId": "miranas-natal"
+}

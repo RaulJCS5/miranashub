@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import EditorialIntro from "../components/ui/EditorialIntro.astro";
+import ActionLink from "../components/ui/ActionLink.astro";
+import PhotoDetail from "../features/storytelling/PhotoDetail.astro";
+import { getCatalog } from "../features/catalog/repository";
+
+const { dolls } = await getCatalog();
+const doll = dolls.find(({ id }) => id === "miranas-bailarina");
+const image = doll?.images[0];
+---
+
+<BaseLayout
+  title="O processo"
+  description="Vê de perto a costura, os tecidos e os acessórios das bonecas Miranas."
+  image={image}
+>
+  <EditorialIntro
+    title="O processo"
+    description="A costura, as roupas e os acessórios fazem parte do trabalho manual das duas artesãs."
+  />
+  <section class="story-band process-band" aria-labelledby="tecido">
+    <div class="shell story-grid">
+      {image && <PhotoDetail src={image.src} />}
+      <div class="story-copy">
+        <h2 id="tecido">De perto, <em>ponto a ponto.</em></h2>
+        <p>
+          O tecido dá forma ao corpo. Na Bailarina, o tule franzido dá volume à
+          saia, as fitas envolvem os pés e o bordado desenha um coração no
+          peito.
+        </p>
+        <ActionLink href="/bonecas/">Ver as bonecas</ActionLink>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

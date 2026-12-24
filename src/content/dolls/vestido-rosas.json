@@ -1,0 +1,14 @@
+{
+  "id": "miranas-vestido-rosas",
+  "slug": "vestido-rosas",
+  "title": "Vestido de rosas",
+  "description": "Rosas cor-de-rosa sobre um vestido claro, com renda na saia e sapatos escuros.",
+  "images": [
+    {
+      "src": "../../assets/dolls/vestido-rosas.webp",
+      "alt": "Boneca de cabelo encaracolado com rosas no vestido claro e sapatos escuros."
+    }
+  ],
+  "order": 30,
+  "status": "published"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "miranas-renda-e-pintas",
+  "slug": "renda-e-pintas",
+  "title": "Renda e pintas",
+  "description": "Um conjunto em preto e rosa, com renda clara e calças às pintas.",
+  "images": [
+    {
+      "src": "../../assets/dolls/renda-e-pintas.webp",
+      "alt": "Boneca sentada com roupa rosa e preta, renda e calças pretas às pintas."
+    }
+  ],
+  "order": 80,
+  "status": "published"
+}

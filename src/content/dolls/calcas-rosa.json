@@ -1,0 +1,14 @@
+{
+  "id": "miranas-calcas-rosa",
+  "slug": "calcas-rosa",
+  "title": "Calças cor-de-rosa",
+  "description": "Calças cor-de-rosa, renda branca e um pequeno laço escuro junto ao pescoço.",
+  "images": [
+    {
+      "src": "../../assets/dolls/calcas-rosa.webp",
+      "alt": "Boneca de cabelo claro encaracolado com calças rosa e uma peça branca de renda."
+    }
+  ],
+  "order": 100,
+  "status": "published"
+}

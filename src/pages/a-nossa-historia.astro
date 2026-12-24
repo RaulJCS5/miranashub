@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ActionLink from "../components/ui/ActionLink.astro";
+import { signature, siteDescription } from "../lib/brand";
+---
+
+<BaseLayout
+  title="A nossa história"
+  description="Conhece o projeto familiar de duas artesãs que fazem as bonecas de tecido Miranas."
+>
+  <article class="shell article-page family-section">
+    <div class="family-mark" aria-hidden="true">
+      <img src="/brand/avatar.webp" width="512" height="512" alt="" />
+    </div>
+    <div>
+      <h1>A nossa história</h1>
+      <p>
+        {siteDescription} São elas que dão forma às bonecas, cosem a roupa e fazem
+        os acessórios.
+      </p>
+      <blockquote>{signature}</blockquote>
+      <ActionLink href="/processo/">Conhecer o processo</ActionLink>
+    </div>
+  </article>
+</BaseLayout>
