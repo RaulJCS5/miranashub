@@ -54,7 +54,24 @@ const socialUrl =
       content={canonical ? "index,follow" : "noindex,follow"}
     />
     <link rel="icon" href="/brand/favicon.ico" sizes="16x16 32x32 48x48" />
-    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      href="/brand/favicon.svg"
+      type="image/svg+xml"
+      sizes="any"
+    />
+    <link
+      rel="icon"
+      href="/brand/logo-pink.svg"
+      type="image/svg+xml"
+      sizes="any"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="/brand/apple-touch-icon.png"
+      sizes="180x180"
+    />
     {canonical && <link rel="canonical" href={canonical.href} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_PT" />

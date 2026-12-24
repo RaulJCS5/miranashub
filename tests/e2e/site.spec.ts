@@ -23,8 +23,23 @@ test("navega da montra para a Bailarina e confirma os pormenores publicados", as
   );
   await expect(page.locator(".site-header .wordmark img")).toHaveAttribute(
     "src",
-    "/brand/navegacao.webp",
+    "/brand/logo-pink.svg",
   );
+  const iconLinks = page.locator(
+    'head link[rel="icon"], head link[rel="apple-touch-icon"]',
+  );
+  await expect(iconLinks).toHaveCount(4);
+  const icons = await iconLinks.evaluateAll((elements) =>
+    elements.map((element) => element.getAttribute("href") ?? ""),
+  );
+  expect(icons).toEqual([
+    "/brand/favicon.ico",
+    "/brand/favicon.svg",
+    "/brand/logo-pink.svg",
+    "/brand/apple-touch-icon.png",
+  ]);
+  for (const icon of icons)
+    expect((await page.request.get(icon)).ok(), icon).toBe(true);
   await page.getByRole("link", { name: "Descobrir as Miranas" }).click();
   await expect(page).toHaveURL("/bonecas/");
   await page.getByRole("link", { name: "Bailarina", exact: true }).click();

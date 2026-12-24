@@ -130,7 +130,6 @@ a {
 
 .wordmark img {
   flex: none;
-  border-radius: 50%;
   width: 46px;
   height: 46px;
 }
@@ -308,7 +307,7 @@ figcaption {
   padding-top: 0.95rem;
 }
 
-.hero-seal {
+.hero-mark {
   position: absolute;
   bottom: 18%;
   left: -2.05rem;
@@ -316,15 +315,10 @@ figcaption {
   width: clamp(3.4rem, 7vw, 6.25rem);
   aspect-ratio: 1;
   place-items: center;
-  border-radius: 50%;
-  background: var(--pink);
-  outline: 1px dashed var(--rose);
-  outline-offset: -6px;
-  transform: rotate(-12deg);
   pointer-events: none;
 }
 
-.hero-seal img {
+.hero-mark img {
   width: 76%;
 }
 
@@ -394,7 +388,6 @@ figcaption {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 50%;
 }
 
 .site-footer {
@@ -656,7 +649,7 @@ figcaption {
     margin-inline: 0.45rem;
   }
 
-  .hero-seal {
+  .hero-mark {
     left: -0.75rem;
   }
 
