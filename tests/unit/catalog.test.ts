@@ -60,14 +60,46 @@ describe("catálogo público", () => {
     const dolls = [
       makeDoll({ slug: "outra", id: "outra", order: 20 }),
       makeDoll({ order: 10, collectionId: holiday.id }),
-      makeDoll({ id: "oculta", slug: "oculta", status: "draft" }),
+      makeDoll({
+        id: "oculta",
+        slug: "oculta",
+        status: "draft",
+        featured: true,
+        collectionId: holiday.id,
+      }),
     ];
     const empty = { ...holiday, id: "vazia", slug: "vazia" };
 
     const catalog = prepareCatalog(dolls, [holiday, empty]);
     expect(catalog.dolls.map(({ slug }) => slug)).toEqual(["boneca", "outra"]);
     expect(catalog.collections).toEqual([holiday]);
+    expect(catalog.collectionsById.get(holiday.id)).toBe(holiday);
+    expect(catalog.collectionsById.has(empty.id)).toBe(false);
+    expect(catalog.dollsByCollection.get(holiday.id)).toEqual([dolls[1]]);
+    expect(catalog.seasonalCollections).toEqual([holiday]);
+    expect(catalog.featuredDoll).toBe(dolls[1]);
     expect(dolls[0].slug).toBe("outra");
+  });
+
+  it("seleciona a primeira boneca em destaque pela ordem pública e aceita um catálogo vazio", () => {
+    const first = makeDoll({ order: 5 });
+    const second = makeDoll({
+      slug: "azul",
+      id: "azul",
+      order: 10,
+      featured: true,
+    });
+    const third = makeDoll({
+      slug: "rosa",
+      id: "rosa",
+      order: 20,
+      featured: true,
+    });
+
+    expect(prepareCatalog([third, first, second], []).featuredDoll).toBe(
+      second,
+    );
+    expect(prepareCatalog([], []).featuredDoll).toBeUndefined();
   });
 
   it("rejeita IDs e slugs duplicados", () => {

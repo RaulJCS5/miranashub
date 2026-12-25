@@ -12,12 +12,14 @@ import {
 } from "../../features/catalog/repository";
 
 export const getStaticPaths = (async () => {
-  const { dolls, collections } = await getCatalog();
+  const { dolls, collectionsById } = await getCatalog();
   return dolls.map((doll) => ({
     params: { slug: doll.slug },
     props: {
       doll,
-      collection: collections.find(({ id }) => id === doll.collectionId),
+      collection: doll.collectionId
+        ? collectionsById.get(doll.collectionId)
+        : undefined,
     },
   }));
 }) satisfies GetStaticPaths;

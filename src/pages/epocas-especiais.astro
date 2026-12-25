@@ -4,8 +4,7 @@ import EditorialIntro from "../components/ui/EditorialIntro.astro";
 import CollectionGrid from "../features/collections/CollectionGrid.astro";
 import { getCatalog } from "../features/catalog/repository";
 
-const { collections } = await getCatalog();
-const seasonal = collections.filter((collection) => collection.seasonal);
+const { seasonalCollections: seasonal } = await getCatalog();
 ---
 
 <BaseLayout

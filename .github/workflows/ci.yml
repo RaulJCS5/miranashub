@@ -30,17 +30,19 @@ jobs:
       - run: npm run format:check
       - run: npm run check
       - run: npm test
-      - name: Validar o build de preview
+      - name: Validar o build de preview com email de teste
         env:
           CF_PAGES: "1"
           CF_PAGES_BRANCH: chore/ci-preview
           MIRANAS_SITE_URL: https://miranas.dosantos.org
+          MIRANAS_CONTACT_EMAIL: miranas@example.invalid
         run: npm run build && npm run test:build
       - name: Validar o build de produção
         env:
           CF_PAGES: "1"
           CF_PAGES_BRANCH: main
           MIRANAS_SITE_URL: https://miranas.dosantos.org
+          MIRANAS_CONTACT_EMAIL: ""
         run: npm run build && npm run test:build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
