@@ -49,17 +49,15 @@ const caption = showCaption ? image.caption : undefined;
       decoding={priority ? "sync" : "async"}
     />
   </div>
-  {
-    (caption || enlarged || Astro.slots.has("caption")) && (
-      <figcaption>
-        {caption && <span>{caption}</span>}
-        {enlarged && (
-          <a class="photo-enlarge" href={enlarged.src}>
-            Ver fotografia em tamanho maior
-          </a>
-        )}
-        <slot name="caption" />
-      </figcaption>
-    )
-  }
+  {(caption || enlarged || Astro.slots.has("caption")) && (
+    <figcaption>
+      {caption && <span>{caption}</span>}
+      {enlarged && (
+        <a class="photo-enlarge" href={enlarged.src}>
+          Ver fotografia em tamanho maior
+        </a>
+      )}
+      <slot name="caption" />
+    </figcaption>
+  )}
 </figure>

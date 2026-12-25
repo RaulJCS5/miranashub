@@ -14,23 +14,21 @@ interface Props {
 const { dolls, headingLevel, prioritizeFirst = true, sizes } = Astro.props;
 ---
 
-{
-  dolls.length ? (
-    <ul class="catalog-grid" role="list">
-      {dolls.map((doll, index) => (
-        <CatalogCard
-          item={doll}
-          href={dollPath(doll.slug)}
-          priority={prioritizeFirst && index === 0}
-          headingLevel={headingLevel}
-          sizes={sizes}
-        />
-      ))}
-    </ul>
-  ) : (
-    <div class="empty-state">
-      <p>A montra ainda está a ser preparada.</p>
-      <ActionLink href="/a-nossa-historia/">Conhecer as Miranas</ActionLink>
-    </div>
-  )
-}
+{dolls.length ? (
+  <ul class="catalog-grid" role="list">
+    {dolls.map((doll, index) => (
+      <CatalogCard
+        item={doll}
+        href={dollPath(doll.slug)}
+        priority={prioritizeFirst && index === 0}
+        headingLevel={headingLevel}
+        sizes={sizes}
+      />
+    ))}
+  </ul>
+) : (
+  <div class="empty-state">
+    <p>A montra ainda está a ser preparada.</p>
+    <ActionLink href="/a-nossa-historia/">Conhecer as Miranas</ActionLink>
+  </div>
+)}

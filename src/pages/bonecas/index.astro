@@ -21,17 +21,15 @@ const first = dolls[0];
     description="Conhece as Miranas e os pormenores das suas roupas e acessórios."
   />
   <section class="shell listing" aria-label="Montra de bonecas">
-    {
-      collections.length > 1 && dolls.length > 2 && (
-        <nav class="browse-links" aria-label="Explorar por coleção">
-          {collections.map((collection) => (
-            <ActionLink href={collectionPath(collection.slug)}>
-              {collection.title}
-            </ActionLink>
-          ))}
-        </nav>
-      )
-    }
+    {collections.length > 1 && dolls.length > 2 && (
+      <nav class="browse-links" aria-label="Explorar por coleção">
+        {collections.map((collection) => (
+          <ActionLink href={collectionPath(collection.slug)}>
+            {collection.title}
+          </ActionLink>
+        ))}
+      </nav>
+    )}
     <DollGrid dolls={dolls} />
   </section>
 </BaseLayout>
