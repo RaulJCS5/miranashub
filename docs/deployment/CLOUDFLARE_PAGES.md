@@ -1,3 +1,3 @@
 # Cloudflare Pages
 
-Consulta o [guia de publicação do MiranasHub](../DEPLOYMENT.md) para a configuração do repositório, o domínio oficial, as variáveis por ambiente, a validação e a reversão de publicações.
+O MiranasHub usa o Cloudflare Workers Builds para publicar o site e a API de contactos. Consulta o [guia de publicação](../DEPLOYMENT.md) para a configuração atual e a transição do domínio.

@@ -13,8 +13,18 @@ export function readSiteOrigin(raw) {
   return url.origin;
 }
 
-/** @param {{ siteUrl?: string, pages?: string, branch?: string }} options */
-export function resolveSiteOrigin({ siteUrl, pages, branch }) {
+/** @param {{ siteUrl?: string, pages?: string, branch?: string, workers?: string, workersBranch?: string }} options */
+export function resolveSiteOrigin({
+  siteUrl,
+  pages,
+  branch,
+  workers,
+  workersBranch,
+}) {
+  if (workers === "1") {
+    return workersBranch === "main" ? officialSiteOrigin : undefined;
+  }
+
   const onPages = pages === "1";
   if (onPages) {
     if (!branch?.trim()) {

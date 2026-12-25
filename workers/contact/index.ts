@@ -17,6 +17,10 @@ export interface ContactEnv {
   };
 }
 
+interface WorkerEnv extends ContactEnv {
+  ASSETS: { fetch(request: Request): Promise<Response> };
+}
+
 function reply(status: number, body: object, headers?: Record<string, string>) {
   return Response.json(body, {
     status,
@@ -121,7 +125,12 @@ export async function handleContact(
 }
 
 export default {
-  fetch(request: Request, env: ContactEnv) {
-    return handleContact(request, env);
+  fetch(request: Request, env: WorkerEnv): Promise<Response> {
+    const { pathname } = new URL(request.url);
+    if (pathname === "/api" || pathname.startsWith("/api/")) {
+      return handleContact(request, env);
+    }
+
+    return env.ASSETS.fetch(request);
   },
 };

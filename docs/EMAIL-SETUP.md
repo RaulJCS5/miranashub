@@ -2,7 +2,7 @@
 
 O endereço oficial é `miranas@dosantos.org`. A caixa existe no Zoho Mail e a receção foi testada. Este endereço recebe o formulário e permite às artesãs responder à pessoa que escreveu. O remetente autenticado do formulário é o mesmo endereço e o `Reply-To` contém o email introduzido pelo visitante.
 
-O site estático continua a ser publicado pela integração Git da Cloudflare Pages. O Worker `miranas-contact`, descrito em `wrangler.contact.jsonc`, serve só o endpoint `/api/contact` no domínio oficial. Não há redeploy automático do Worker no pipeline do Pages. O formulário exige que a verificação de segurança, as credenciais e o limite de pedidos estejam disponíveis. O endereço de email permanece visível durante a configuração.
+O Worker `miranashub` publica o site estático e serve o endpoint `/api/contact` no domínio oficial. O formulário exige que a verificação de segurança, as credenciais e o limite de pedidos estejam disponíveis. O endereço de email permanece visível durante a configuração.
 
 ## Caixa de correio e DNS
 
@@ -20,41 +20,26 @@ O **Cloudflare Email Routing** encaminha correio e não fornece uma caixa de cor
 
 Cria um widget Turnstile gerido para `miranas.dosantos.org`, com a verificação apresentada em português no site. Usa a configuração sem pre-clearance. O código usa a ação `miranas_contact` e o Worker confirma o hostname e a ação através de Siteverify. A chave pública pode constar do HTML. A chave privada pertence ao Worker.
 
-| Local                     | Nome                         | Valor                                                                                         |
-| ------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------- |
-| Pages, variável de build  | `MIRANAS_TURNSTILE_SITE_KEY` | Site key do widget                                                                            |
-| Pages, variável de build  | `MIRANAS_PRIVACY_CONTROLLER` | Identificação pública do responsável pelo tratamento                                          |
-| Worker, secret            | `TURNSTILE_SECRET_KEY`       | Chave privada do widget                                                                       |
-| Worker, secret            | `RESEND_API_KEY`             | Chave de envio do Resend                                                                      |
-| Worker, variável          | `MIRANAS_EMAIL_PROVIDER`     | `resend`                                                                                      |
-| Worker, variável          | `MIRANAS_CONTACT_ENABLED`    | `false` durante a preparação, `true` quando autorizares a ativação                            |
-| Worker, variável opcional | `MIRANAS_CONTACT_ORIGIN`     | Origem HTTPS exata de um ambiente de ensaio. Em produção deixa por definir                    |
-| Worker, binding           | `CONTACT_RATE_LIMITER`       | Configurado em Wrangler, 5 pedidos por minuto, por origem de rede e localização da Cloudflare |
+| Local                             | Nome                         | Valor                                                                                         |
+| --------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------- |
+| Workers Builds, variável de build | `MIRANAS_TURNSTILE_SITE_KEY` | Site key do widget                                                                            |
+| Workers Builds, variável de build | `MIRANAS_PRIVACY_CONTROLLER` | Identificação pública do responsável pelo tratamento                                          |
+| Worker, secret                    | `TURNSTILE_SECRET_KEY`       | Chave privada do widget                                                                       |
+| Worker, secret                    | `RESEND_API_KEY`             | Chave de envio do Resend                                                                      |
+| Worker, variável                  | `MIRANAS_EMAIL_PROVIDER`     | `resend`                                                                                      |
+| Worker, variável                  | `MIRANAS_CONTACT_ENABLED`    | `false` durante a preparação, `true` quando autorizares a ativação                            |
+| Worker, variável opcional         | `MIRANAS_CONTACT_ORIGIN`     | Origem HTTPS exata de um ambiente de ensaio. Em produção deixa por definir                    |
+| Worker, binding                   | `CONTACT_RATE_LIMITER`       | Configurado em Wrangler, 5 pedidos por minuto, por origem de rede e localização da Cloudflare |
 
 O Worker omite o corpo das mensagens e os detalhes dos fornecedores nos logs da aplicação. O endereço IP serve de chave temporária do limite e não é enviado como argumento para Siteverify. Confirma os controlos de logs, conservação e tratamento dos prestadores no painel antes de ativar o serviço.
 
 [Configurar Turnstile](https://developers.cloudflare.com/turnstile/get-started/) · [Secrets de Workers](https://developers.cloudflare.com/workers/configuration/secrets/) · [Rate Limiting de Workers](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
 
-## Instalar e validar o Worker
+## Ativar o formulário
 
-Depois de autorizar a publicação do Worker e confirmar a rota no domínio já alojado no Pages:
+Configura a chave pública do Turnstile e a identificação do responsável nas variáveis de build. Guarda os dois secrets em **Settings → Variables and Secrets** do Worker `miranashub`. O [guia de publicação](DEPLOYMENT.md) indica a configuração base do Worker.
 
-```sh
-nvm use
-npm ci
-npx wrangler deploy --dry-run --config wrangler.contact.jsonc
-npx wrangler deploy --config wrangler.contact.jsonc
-npx wrangler secret put RESEND_API_KEY --config wrangler.contact.jsonc
-npx wrangler secret put TURNSTILE_SECRET_KEY --config wrangler.contact.jsonc
-```
-
-O primeiro deploy real publica a rota com `MIRANAS_CONTACT_ENABLED=false`. Os comandos `secret put` criam e publicam versões do Worker. Introduz os valores apenas nas perguntas interativas do Wrangler ou no painel, como Secrets. Confirma no painel que a rota aponta para o Worker certo e que o limite está associado. Mantém o domínio em proxy no Cloudflare e conserva os registos DNS usados pelo Pages.
-
-Para ensaiar o percurso real antes do merge, usa um subdomínio de preview sob o teu controlo, se autorizado. Associa-o à branch do Pages e cria um Worker de ensaio com outro nome, rota `<domínio-de-ensaio>/api/contact*`, outro `namespace_id` e `MIRANAS_CONTACT_ORIGIN` igual à origem HTTPS desse preview. Autoriza esse hostname no widget de ensaio e usa a respetiva chave pública nas variáveis Preview do Pages. Os pedidos de ensaio também chegam à caixa oficial. As previews normais, sem um Worker associado, mostram o contacto por email.
-
-Antes de publicar, confirma a identificação do responsável, a conservação, os prestadores e as transferências pertinentes na política de privacidade. Na janela autorizada, ativa o Worker com `MIRANAS_CONTACT_ENABLED=true`. Para continuar a usar o Wrangler em futuros deploys, mantém nesse comando o valor aprovado com `--var MIRANAS_CONTACT_ENABLED:true` ou atualiza a configuração de produção. Em seguida, gera um novo build do Pages com a chave pública Production. Se for necessário suspender o formulário, repõe `MIRANAS_CONTACT_ENABLED=false` no Worker.
-
-[Domínio de preview por branch](https://developers.cloudflare.com/pages/how-to/custom-branch-aliases/) · [Rotas de Workers](https://developers.cloudflare.com/workers/configuration/routing/routes/) · [Informação de privacidade no RGPD](https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=pt)
+Quando a política de privacidade estiver confirmada, ativa o envio com `MIRANAS_CONTACT_ENABLED=true` no painel. Confirma que `GET /api/contact` responde com HTTP 200 e `{"available":true}`. Envia uma mensagem pelo formulário, confirma a receção no Zoho e verifica o `Reply-To`. Para suspender o formulário, repõe `MIRANAS_CONTACT_ENABLED=false`.
 
 ## Redes sociais e evolução
 
@@ -68,8 +53,8 @@ O endereço oficial e o contrato do formulário vivem em `src/lib/contact.ts`. O
 
 - [ ] Manter a receção Zoho e confirmar SPF, DKIM e DMARC.
 - [ ] Verificar o envio de `dosantos.org` no Resend e criar a chave com permissões de envio.
-- [ ] Criar o widget Turnstile, associar os hostnames autorizados e configurar a site key no Pages.
-- [ ] Configurar o Worker, a rota, o binding e os dois Secrets.
+- [ ] Criar o widget Turnstile, associar os hostnames autorizados e configurar a site key no Workers Builds.
+- [ ] Confirmar o domínio do Worker, o binding e os dois secrets.
 - [ ] Rever a política de privacidade e configurar `MIRANAS_PRIVACY_CONTROLLER`.
 - [ ] Enviar uma mensagem real de ensaio, confirmar a receção no Zoho e testar o `Reply-To`.
 - [ ] Confirmar que o frontend mostra indisponibilidade quando o Worker está desligado.

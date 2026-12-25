@@ -340,14 +340,16 @@ test("robots, canónicos e sitemap são coerentes com a origem do build", async 
   assert.deepEqual(sitemapUrls.sort(), canonicals.sort());
 });
 
-test("o artefacto pode ser servido estaticamente na Cloudflare Pages", async () => {
+test("o artefacto pode ser servido por Workers Static Assets", async () => {
   const headers = await readFile(new URL("_headers", dist), "utf8");
   const redirects = await readFile(new URL("_redirects", dist), "utf8");
   const home = await document("/");
   const canonical = attributes(home, 'link[rel="canonical"]', "href")[0];
   const global = headers.split(/\r?\n\r?\n/)[0];
 
-  if (process.env.CF_PAGES === "1") {
+  if (process.env.WORKERS_CI === "1") {
+    assert.equal(Boolean(canonical), process.env.WORKERS_CI_BRANCH === "main");
+  } else if (process.env.CF_PAGES === "1") {
     assert.equal(Boolean(canonical), process.env.CF_PAGES_BRANCH === "main");
   }
 

@@ -14,6 +14,8 @@ const variables = loadEnv(
 );
 const site = resolveSiteOrigin({
   siteUrl: variables.MIRANAS_SITE_URL,
+  workers: process.env.WORKERS_CI,
+  workersBranch: process.env.WORKERS_CI_BRANCH,
   pages: process.env.CF_PAGES,
   branch: process.env.CF_PAGES_BRANCH,
 });
