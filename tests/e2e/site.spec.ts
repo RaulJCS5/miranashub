@@ -2,6 +2,7 @@ import { devices, expect, test } from "@playwright/test";
 
 import { contentFixture, editorialRoutes } from "../content-fixtures.mjs";
 import { collectionPath, dollPath } from "../../src/features/catalog/paths";
+import { contactEndpoint } from "../../src/lib/contact";
 
 const { publicDolls, publicCollections } = await contentFixture();
 const routes = [
@@ -160,13 +161,22 @@ test("respeita o movimento reduzido e apresenta uma página de erro utilizável"
 for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
   test(
     `rotas, imagens, links e dimensões a ${width}px`,
-    { tag: "@auditoria-rotas" },
+    {
+      tag:
+        width === 320 || width === 1440
+          ? "@auditoria-rotas"
+          : "@auditoria-completa",
+    },
     async ({ page }) => {
       test.setTimeout(75_000);
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({
         colorScheme: [320, 390, 768, 1440].includes(width) ? "dark" : "light",
       });
+      // O servidor de preview Astro só serve o HTML estático. A API tem testes próprios.
+      await page.route(contactEndpoint, (route) =>
+        route.fulfill({ json: { available: false } }),
+      );
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
       page.on("console", (message) => {

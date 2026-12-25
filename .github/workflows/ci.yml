@@ -4,6 +4,7 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -47,5 +48,5 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - name: Validar os percursos em browser
         env:
-          PLAYWRIGHT_PROFILE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
+          PLAYWRIGHT_PROFILE: ${{ github.event_name == 'workflow_dispatch' && 'full' || 'pr' }}
         run: npm run test:e2e

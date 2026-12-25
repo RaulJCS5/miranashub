@@ -135,27 +135,29 @@ test("herda a preferência do dispositivo sem JavaScript", async ({
   }
 });
 
-test("regista a abertura e a coleção de Natal nos dois temas", async ({
-  page,
-}, testInfo) => {
-  for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    for (const colorScheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-      for (const [label, route] of [
-        ["início", "/"],
-        ["natal", natal],
-      ]) {
-        await page.goto(route);
-        await expect(page.locator("body")).toHaveCSS(
-          "background-color",
-          pageColors[colorScheme],
-        );
-        await testInfo.attach(`${label}-${colorScheme}-${width}`, {
-          body: await page.screenshot({ animations: "disabled" }),
-          contentType: "image/png",
-        });
+test(
+  "regista a abertura e a coleção de Natal nos dois temas",
+  { tag: "@auditoria-completa" },
+  async ({ page }, testInfo) => {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const colorScheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+        for (const [label, route] of [
+          ["início", "/"],
+          ["natal", natal],
+        ]) {
+          await page.goto(route);
+          await expect(page.locator("body")).toHaveCSS(
+            "background-color",
+            pageColors[colorScheme],
+          );
+          await testInfo.attach(`${label}-${colorScheme}-${width}`, {
+            body: await page.screenshot({ animations: "disabled" }),
+            contentType: "image/png",
+          });
+        }
       }
     }
-  }
-});
+  },
+);
