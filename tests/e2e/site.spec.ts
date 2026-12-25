@@ -33,9 +33,9 @@ test("navega da montra para a Bailarina e confirma os pormenores publicados", as
     elements.map((element) => element.getAttribute("href") ?? ""),
   );
   expect(icons).toEqual([
-    "/brand/favicon.ico",
-    "/brand/favicon.svg",
-    "/brand/logo-pink.svg",
+    "/favicon.ico",
+    "/brand/logo-pink.svg?v=heart",
+    "/brand/tab-icon.svg",
     "/brand/apple-touch-icon.png",
   ]);
   for (const icon of icons)

@@ -12,7 +12,7 @@ const pathsOf = (svg: string) =>
 describe("variantes da marca", () => {
   it("partilha apenas o contorno da boneca e o coração nas versões rosa e branca", async () => {
     const [pink, white, favicon] = await Promise.all(
-      ["logo-pink.svg", "logo-white.svg", "favicon.svg"].map((file) =>
+      ["logo-pink.svg", "logo-white.svg", "tab-icon.svg"].map((file) =>
         readFile(new URL(file, directory), "utf8"),
       ),
     );
@@ -55,7 +55,7 @@ describe("variantes da marca", () => {
   });
 
   it("exporta os três tamanhos de favicon e o ícone Apple com transparência real", async () => {
-    const ico = await readFile(new URL("favicon.ico", directory));
+    const ico = await readFile(new URL("../favicon.ico", directory));
     expect(ico.readUInt16LE(2)).toBe(1);
     expect(ico.readUInt16LE(4)).toBe(3);
 
