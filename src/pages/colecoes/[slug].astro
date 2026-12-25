@@ -51,20 +51,18 @@ const gallery = collection.images.filter(
   <section class="shell listing" aria-label="Bonecas da coleção">
     <DollGrid dolls={dolls} />
   </section>
-  {
-    gallery.length > 0 && (
-      <section
-        class="shell collection-gallery"
-        aria-label="Fotografias da coleção"
-      >
-        {gallery.map((image) => (
-          <DollPhoto
-            image={image}
-            sizes="(max-width: 640px) 90vw, 560px"
-            framed
-          />
-        ))}
-      </section>
-    )
-  }
+  {gallery.length > 0 && (
+    <section
+      class="shell collection-gallery"
+      aria-label="Fotografias da coleção"
+    >
+      {gallery.map((image) => (
+        <DollPhoto
+          image={image}
+          sizes="(max-width: 640px) 90vw, 560px"
+          framed
+        />
+      ))}
+    </section>
+  )}
 </BaseLayout>

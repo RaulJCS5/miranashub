@@ -4,7 +4,7 @@ Montra editorial das Miranas, bonecas de tecido feitas à mão por duas artesãs
 
 ## Desenvolvimento
 
-Usa Node 22.24.0 e npm 10.9.9, fixados em `.nvmrc` e `package.json`. Se ainda não houver `package-lock.json`, ou se as versões em `package.json` tiverem sido atualizadas, executa `npm install` e inclui o lockfile atualizado no PR. Nos checkouts com lockfile sincronizado, usa `npm ci`. O projeto fixa o Vitest 5.1.2 para evitar uma falha do npm 10 ao resolver Vite e Vitest 4.1 na primeira instalação.
+Usa Node 26.15.1 LTS e o npm 11.21.3 incluído na distribuição oficial. O projeto fixa estas versões em `.nvmrc` e `package.json`. Usa `npm ci` nos checkouts com lockfile sincronizado. Se alterares dependências, executa `npm install` e inclui o lockfile atualizado no PR.
 
 ```sh
 nvm use

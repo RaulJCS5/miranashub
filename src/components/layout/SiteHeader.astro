@@ -16,8 +16,27 @@ const links = [
   <div class="shell header-inner">
     <Wordmark />
     <nav class="desktop-nav" aria-label="Navegação principal">
-      {
-        links.map(({ href, label }) => (
+      {links.map(({ href, label }) => (
+        <a
+          href={href}
+          aria-current={
+            path === href
+              ? "page"
+              : path.startsWith(href)
+                ? "location"
+                : undefined
+          }
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+    <details class="mobile-menu">
+      <summary>
+        Menu <span aria-hidden="true"></span>
+      </summary>
+      <nav aria-label="Navegação principal">
+        {links.map(({ href, label }) => (
           <a
             href={href}
             aria-current={
@@ -30,28 +49,7 @@ const links = [
           >
             {label}
           </a>
-        ))
-      }
-    </nav>
-    <details class="mobile-menu">
-      <summary>Menu <span aria-hidden="true"></span></summary>
-      <nav aria-label="Navegação principal">
-        {
-          links.map(({ href, label }) => (
-            <a
-              href={href}
-              aria-current={
-                path === href
-                  ? "page"
-                  : path.startsWith(href)
-                    ? "location"
-                    : undefined
-              }
-            >
-              {label}
-            </a>
-          ))
-        }
+        ))}
       </nav>
     </details>
   </div>

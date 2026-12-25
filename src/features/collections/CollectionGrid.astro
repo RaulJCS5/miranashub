@@ -15,21 +15,19 @@ const {
 } = Astro.props;
 ---
 
-{
-  collections.length ? (
-    <ul class="catalog-grid" role="list">
-      {collections.map((collection, index) => (
-        <CatalogCard
-          item={collection}
-          href={collectionPath(collection.slug)}
-          priority={index === 0}
-        />
-      ))}
-    </ul>
-  ) : (
-    <div class="empty-state">
-      <p>{emptyMessage}</p>
-      <ActionLink href="/bonecas/">Ver as bonecas</ActionLink>
-    </div>
-  )
-}
+{collections.length ? (
+  <ul class="catalog-grid" role="list">
+    {collections.map((collection, index) => (
+      <CatalogCard
+        item={collection}
+        href={collectionPath(collection.slug)}
+        priority={index === 0}
+      />
+    ))}
+  </ul>
+) : (
+  <div class="empty-state">
+    <p>{emptyMessage}</p>
+    <ActionLink href="/bonecas/">Ver as bonecas</ActionLink>
+  </div>
+)}

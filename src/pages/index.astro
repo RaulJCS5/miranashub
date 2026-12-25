@@ -45,88 +45,80 @@ const selection = ["vestido-marfim", "vestido-vermelho-floral", "vestido-roxo"]
         roupa e aos acessórios.
       </p>
       <div class="hero-actions">
-        <ActionLink href="/bonecas/" style="button"
-          >Descobrir as Miranas</ActionLink
-        >
+        <ActionLink href="/bonecas/" style="button">
+          Descobrir as Miranas
+        </ActionLink>
         <ActionLink href="/colecoes/">Ver coleções</ActionLink>
       </div>
     </div>
-    {
-      featured && firstPhoto && (
-        <DollPhoto
-          image={firstPhoto}
-          sizes="(max-width: 760px) calc(90vw - 1rem), (max-width: 1280px) 42vw, 540px"
-          candidateWidths={[320, 360, 540, 720, 960]}
-          priority
-          framed
-          class="hero-photo"
-        >
-          <a
-            slot="caption"
-            class="hero-creation"
-            href={dollPath(featured.slug)}
-          >
-            {featured.title} <span aria-hidden="true">→</span>
-          </a>
-        </DollPhoto>
-      )
-    }
+    {featured && firstPhoto && (
+      <DollPhoto
+        image={firstPhoto}
+        sizes="(max-width: 760px) calc(90vw - 1rem), (max-width: 1280px) 42vw, 540px"
+        candidateWidths={[320, 360, 540, 720, 960]}
+        priority
+        framed
+        class="hero-photo"
+      >
+        <a slot="caption" class="hero-creation" href={dollPath(featured.slug)}>
+          {featured.title} <span aria-hidden="true">→</span>
+        </a>
+      </DollPhoto>
+    )}
   </section>
 
-  {
-    selection.length > 0 && (
-      <section class="home-creations" aria-labelledby="criacao">
-        <div class="shell">
-          <div class="section-heading">
-            <div>
-              <h2 id="criacao">
-                As nossas <em>criações.</em>
-              </h2>
-              <p>Vê os tecidos, as roupas e os pormenores de cada boneca.</p>
-            </div>
-            <ActionLink href="/bonecas/">Ver todas as bonecas</ActionLink>
+  {selection.length > 0 && (
+    <section class="home-creations" aria-labelledby="criacao">
+      <div class="shell">
+        <div class="section-heading">
+          <div>
+            <h2 id="criacao">
+              As nossas <em>criações.</em>
+            </h2>
+            <p>Vê os tecidos, as roupas e os pormenores de cada boneca.</p>
           </div>
-          <DollGrid
-            dolls={selection}
-            headingLevel={3}
-            prioritizeFirst={false}
-            sizes="(max-width: 900px) 44vw, min(28vw, 380px)"
-          />
+          <ActionLink href="/bonecas/">Ver todas as bonecas</ActionLink>
         </div>
-      </section>
-    )
-  }
+        <DollGrid
+          dolls={selection}
+          headingLevel={3}
+          prioritizeFirst={false}
+          sizes="(max-width: 900px) 44vw, min(28vw, 380px)"
+        />
+      </div>
+    </section>
+  )}
 
-  {
-    season && seasonalDolls.length > 0 && (
-      <section class="season-band" aria-labelledby="epocas">
-        <div class="shell season-grid">
-          <div class="season-copy" data-scroll>
-            <a class="eyebrow section-label" href="/epocas-especiais/">
-              Épocas especiais
-            </a>
-            <h2 id="epocas">{season.title}</h2>
-            <p>{season.description}</p>
-            <ActionLink href={collectionPath(season.slug)}>
-              Ver a coleção de {season.title}
-            </ActionLink>
-          </div>
-          <DollGrid
-            dolls={seasonalDolls}
-            headingLevel={3}
-            prioritizeFirst={false}
-            sizes="(max-width: 820px) 44vw, min(29vw, 365px)"
-          />
+  {season && seasonalDolls.length > 0 && (
+    <section class="season-band" aria-labelledby="epocas">
+      <div class="shell season-grid">
+        <div class="season-copy" data-scroll>
+          <a class="eyebrow section-label" href="/epocas-especiais/">
+            Épocas especiais
+          </a>
+          <h2 id="epocas">{season.title}</h2>
+          <p>{season.description}</p>
+          <ActionLink href={collectionPath(season.slug)}>
+            Ver a coleção de {season.title}
+          </ActionLink>
         </div>
-      </section>
-    )
-  }
+        <DollGrid
+          dolls={seasonalDolls}
+          headingLevel={3}
+          prioritizeFirst={false}
+          sizes="(max-width: 820px) 44vw, min(29vw, 365px)"
+        />
+      </div>
+    </section>
+  )}
 
   <section class="story-band" aria-labelledby="pormenores">
     <div class="shell story-grid">
       {detail && <PhotoDetail src={detail.src} />}
       <div class="story-copy" data-scroll>
-        <h2 id="pormenores">O cuidado vê-se <em>nos pormenores.</em></h2>
+        <h2 id="pormenores">
+          O cuidado vê-se <em>nos pormenores.</em>
+        </h2>
         <p>
           Um coração bordado, as pregas do tule, as fitas nos pés. Na Bailarina,
           cada um destes pormenores faz parte da confeção.
@@ -147,7 +139,9 @@ const selection = ["vestido-marfim", "vestido-vermelho-floral", "vestido-roxo"]
       />
     </div>
     <div data-scroll>
-      <h2 id="familia">Um projeto <em>em família.</em></h2>
+      <h2 id="familia">
+        Um projeto <em>em família.</em>
+      </h2>
       <p>
         As Miranas nascem do trabalho de duas artesãs da mesma família. São elas
         que dão forma às bonecas, cosem a roupa e fazem os acessórios.
