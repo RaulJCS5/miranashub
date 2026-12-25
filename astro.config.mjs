@@ -61,7 +61,12 @@ export default defineConfig({
   integrations: site ? [sitemapIntegration] : [previewHeaders],
   env: {
     schema: {
-      MIRANAS_CONTACT_EMAIL: envField.string({
+      MIRANAS_TURNSTILE_SITE_KEY: envField.string({
+        context: "server",
+        access: "public",
+        optional: true,
+      }),
+      MIRANAS_PRIVACY_CONTROLLER: envField.string({
         context: "server",
         access: "public",
         optional: true,

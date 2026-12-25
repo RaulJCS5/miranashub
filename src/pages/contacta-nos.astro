@@ -1,0 +1,113 @@
+---
+import { MIRANAS_TURNSTILE_SITE_KEY } from "astro:env/server";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import EditorialIntro from "../components/ui/EditorialIntro.astro";
+import {
+  contactEmail,
+  contactEndpoint,
+  contactLimits,
+  contactSubjects,
+  privacyPath,
+  turnstileAction,
+} from "../lib/contact";
+
+const description =
+  "Tens alguma dúvida, gostarias de saber mais sobre as nossas criações ou tens um pedido especial? Entra em contacto connosco.";
+---
+
+<BaseLayout title="Fala connosco" description={description}>
+  <EditorialIntro title="Fala connosco" description={description} />
+  <section
+    class="shell compact-page contact-layout"
+    aria-label="Contactos da Miranas"
+  >
+    <form
+      class="contact-form"
+      action={contactEndpoint}
+      method="post"
+      data-site-key={MIRANAS_TURNSTILE_SITE_KEY?.trim() ?? ""}
+      data-turnstile-action={turnstileAction}
+      data-creation-limit={contactLimits.creation}
+    >
+      <fieldset disabled>
+        <legend class="contact-legend">A tua mensagem</legend>
+        <p>Os campos são obrigatórios, exceto o telefone.</p>
+        <div class="contact-fields">
+          <label>
+            Nome
+            <input
+              name="name"
+              autocomplete="name"
+              maxlength={contactLimits.name}
+              required
+            />
+          </label>
+          <label>
+            Email
+            <input
+              name="email"
+              type="email"
+              autocomplete="email"
+              maxlength={contactLimits.email}
+              required
+            />
+          </label>
+          <label>
+            Telefone <span>(opcional)</span>
+            <input
+              name="phone"
+              type="tel"
+              autocomplete="tel"
+              maxlength={contactLimits.phone}
+              pattern="[+0-9 .\(\)\-]{3,30}"
+            />
+          </label>
+          <label>
+            Assunto
+            <select name="subject" required>
+              <option value="" selected disabled>
+                Escolhe um assunto
+              </option>
+              {Object.entries(contactSubjects).map(([id, label]) => (
+                <option value={id}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <label class="contact-message">
+            Mensagem
+            <textarea
+              name="message"
+              rows="6"
+              maxlength={contactLimits.message}
+              required
+            ></textarea>
+          </label>
+        </div>
+      </fieldset>
+      <p class="contact-privacy">
+        Usamos estes dados para responder ao teu pedido. Consulta a
+        <a href={privacyPath}>política de privacidade</a>.
+      </p>
+      <div data-contact-challenge></div>
+      <p
+        data-contact-status
+        class="contact-status"
+        role="status"
+        aria-atomic="true"
+      >
+        Podes contactar a Miranas por email enquanto o formulário estiver
+        indisponível.
+      </p>
+      <p data-contact-error class="contact-error" role="alert" hidden></p>
+      <button class="action action--button" type="submit" disabled>
+        Enviar mensagem
+      </button>
+    </form>
+    <aside class="contact-direct" aria-labelledby="contact-direct-title">
+      <h2 id="contact-direct-title">Por email</h2>
+      <p>Também podes enviar a tua mensagem diretamente para este endereço.</p>
+      <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+    </aside>
+  </section>
+  <script is:inline src="/contact-form.js" defer></script>
+</BaseLayout>

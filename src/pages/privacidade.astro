@@ -1,0 +1,73 @@
+---
+import { MIRANAS_PRIVACY_CONTROLLER } from "astro:env/server";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import EditorialIntro from "../components/ui/EditorialIntro.astro";
+import { contactEmail } from "../lib/contact";
+
+const description =
+  "Como a Miranas trata os dados enviados através do site e por email.";
+const controller = MIRANAS_PRIVACY_CONTROLLER?.trim();
+---
+
+<BaseLayout title="Política de privacidade" description={description}>
+  <EditorialIntro title="Política de privacidade" description={description} />
+  <div class="shell compact-page privacy-copy">
+    <section>
+      <h2>Quem gere os dados</h2>
+      <p>
+        {controller
+          ? `${controller} é responsável pelo tratamento dos dados de contacto da Miranas.`
+          : "A equipa responsável pela Miranas gere as mensagens de contacto."}
+        Para questões sobre privacidade, escreve para{" "}
+        <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+      </p>
+    </section>
+    <section>
+      <h2>Dados e finalidade</h2>
+      <p>
+        Tratamos o nome, o email, o assunto, a mensagem e o telefone, se o
+        forneceres, para acompanhar e responder ao teu pedido. Quando contactas
+        a partir de uma ficha, pode acompanhar a mensagem a referência pública
+        da boneca. O telefone é opcional. Evita enviar documentos ou informação
+        sensível.
+      </p>
+      <p>
+        O tratamento serve o interesse legítimo em responder e proteger os
+        canais de contacto. Quando pedes informações com vista a um acordo, pode
+        também servir para tomar as diligências prévias que solicitaste. Os
+        dados enviados por estes canais não são usados para subscrever
+        comunicações de marketing.
+      </p>
+    </section>
+    <section>
+      <h2>Serviços utilizados</h2>
+      <p>
+        O correio eletrónico é recebido no Zoho Mail. Quando o formulário está
+        disponível, a Cloudflare aloja o site e verifica o tráfego com o
+        Turnstile, e o Resend encaminha a mensagem para a caixa de correio da
+        Miranas. O endereço IP pode ser usado na proteção do formulário contra
+        abuso. O site não guarda uma cópia da mensagem numa base de dados
+        própria.
+      </p>
+      <p>
+        As ligações a redes sociais abrem serviços externos sujeitos às
+        respetivas políticas. As ligações atualmente identificadas como
+        temporárias não representam contas oficiais das Miranas.
+      </p>
+    </section>
+    <section>
+      <h2>Conservação e direitos</h2>
+      <p>
+        As mensagens são conservadas pelo tempo necessário para responder e
+        acompanhar o pedido, ou pelo período aplicável quando exista uma
+        obrigação legal. Podes pedir acesso, retificação, apagamento ou
+        limitação do tratamento, exercer o direito de oposição e pedir a
+        portabilidade quando aplicável. Também podes apresentar uma reclamação à{" "}
+        <a href="https://www.cnpd.pt/">
+          Comissão Nacional de Proteção de Dados
+        </a>
+        .
+      </p>
+    </section>
+  </div>
+</BaseLayout>

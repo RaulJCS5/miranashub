@@ -1,19 +1,26 @@
-import { MIRANAS_CONTACT_EMAIL } from "astro:env/server";
-import { z } from "zod";
+export const contactEmail = "miranas@dosantos.org";
+export const contactPath = "/contacta-nos/";
+export const privacyPath = "/privacidade/";
+export const contactEndpoint = "/api/contact";
+export const turnstileAction = "miranas_contact";
 
-export const contactEmail = MIRANAS_CONTACT_EMAIL?.trim() || undefined;
+export const contactSubjects = {
+  geral: "Informações gerais",
+  boneca: "Informações sobre uma boneca",
+  personalizado: "Pedidos personalizados",
+  outro: "Outros assuntos",
+} as const;
 
-if (contactEmail && !z.email().safeParse(contactEmail).success) {
-  throw new Error(
-    "MIRANAS_CONTACT_EMAIL deve conter um endereço de email válido.",
-  );
-}
+export const contactLimits = {
+  name: 100,
+  email: 254,
+  phone: 30,
+  message: 3000,
+  creation: 80,
+  token: 2048,
+  body: 16_384,
+} as const;
 
-export function contactMailto(subject?: string) {
-  if (!contactEmail) return undefined;
-
-  const recipient = encodeURIComponent(contactEmail).replace("%40", "@");
-  return subject
-    ? `mailto:${recipient}?subject=${encodeURIComponent(subject)}`
-    : `mailto:${recipient}`;
+export function contactForDoll(slug: string) {
+  return `${contactPath}?${new URLSearchParams({ assunto: "boneca", criacao: slug })}`;
 }

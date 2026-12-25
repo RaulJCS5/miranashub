@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "miranas-contact",
+  "main": "workers/contact/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "miranas.dosantos.org/api/contact*",
+      "zone_name": "dosantos.org",
+    },
+  ],
+  "vars": {
+    "MIRANAS_CONTACT_ENABLED": "false",
+    "MIRANAS_EMAIL_PROVIDER": "resend",
+  },
+  "ratelimits": [
+    {
+      "name": "CONTACT_RATE_LIMITER",
+      "namespace_id": "38117",
+      "simple": { "limit": 5, "period": 60 },
+    },
+  ],
+  "observability": {
+    "enabled": false,
+  },
+}
