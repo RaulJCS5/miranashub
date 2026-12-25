@@ -103,7 +103,8 @@ test("valida os campos e confirma o envio apenas após resposta do endpoint", as
   await page.goto(
     `${contactPath}?assunto=boneca&criacao=natal-fitas-vermelhas`,
   );
-  const send = page.getByRole("button", { name: "Enviar mensagem" });
+  const form = page.locator("form.contact-form");
+  const send = form.locator('button[type="submit"]');
   await expect(send).toBeEnabled();
   await send.click();
   expect(attempts).toBe(0);
@@ -123,13 +124,16 @@ test("valida os campos e confirma o envio apenas após resposta do endpoint", as
   ).toBe(true);
   await email.fill("ana@example.invalid");
   await send.click();
-  await expect.poll(() => attempts).toBe(1);
-  await expect(send).toBeDisabled();
-  await expect(page.getByLabel("Nome")).toBeEditable();
-  await page
-    .locator("form")
-    .evaluate((form: HTMLFormElement) => form.requestSubmit());
-  releaseFirst();
+  try {
+    await expect.poll(() => attempts).toBe(1);
+    await expect(send).toBeDisabled();
+    await expect(send).toHaveText("A enviar…");
+    await expect(form).toHaveAttribute("aria-busy", "true");
+    await expect(page.getByLabel("Nome")).toBeEditable();
+    await form.evaluate((element: HTMLFormElement) => element.requestSubmit());
+  } finally {
+    releaseFirst();
+  }
   await expect(page.getByRole("alert")).toContainText(
     "Não foi possível confirmar o envio.",
   );
