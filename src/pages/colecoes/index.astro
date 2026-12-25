@@ -10,6 +10,7 @@ const { collections } = await getCatalog();
 <BaseLayout
   title="Coleções"
   description="Explora as coleções de bonecas de tecido das Miranas à medida que são publicadas."
+  image={collections[0]?.images[0]}
   noIndex={!collections.length}
 >
   <EditorialIntro

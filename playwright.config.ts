@@ -7,7 +7,11 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  use: { baseURL, browserName: "chromium", trace: "retain-on-failure" },
+  use: { baseURL, trace: "retain-on-failure" },
+  projects: (["chromium", "firefox", "webkit"] as const).map((browserName) => ({
+    name: browserName,
+    use: { browserName },
+  })),
   webServer: {
     command: "npm run preview -- --host 127.0.0.1 --port 4321 --strictPort",
     url: baseURL,

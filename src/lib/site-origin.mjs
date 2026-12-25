@@ -1,3 +1,5 @@
+export const officialSiteOrigin = "https://miranas.dosantos.org";
+
 /** @param {string | undefined} raw */
 export function readSiteOrigin(raw) {
   const value = raw?.trim();
@@ -9,4 +11,24 @@ export function readSiteOrigin(raw) {
   }
 
   return url.origin;
+}
+
+/** @param {{ siteUrl?: string, pages?: string, branch?: string }} options */
+export function resolveSiteOrigin({ siteUrl, pages, branch }) {
+  const onPages = pages === "1";
+  if (onPages) {
+    if (!branch?.trim()) {
+      throw new Error("O build de Cloudflare Pages requer CF_PAGES_BRANCH.");
+    }
+
+    // Um preview mantém-se fora do índice mesmo com uma variável herdada.
+    if (branch !== "main") return undefined;
+  }
+
+  const site = readSiteOrigin(siteUrl);
+  if ((onPages || site) && site !== officialSiteOrigin) {
+    throw new Error(`MIRANAS_SITE_URL deve ser ${officialSiteOrigin}.`);
+  }
+
+  return site;
 }

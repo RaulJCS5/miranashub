@@ -2,17 +2,23 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import EditorialIntro from "../components/ui/EditorialIntro.astro";
 import ActionLink from "../components/ui/ActionLink.astro";
+import { getCatalog } from "../features/catalog/repository";
+
+const { dolls } = await getCatalog();
+const image = (dolls.find(({ featured }) => featured) ?? dolls[0])?.images[0];
 ---
 
 <BaseLayout
   title="Contactos"
   description="Informação sobre os canais de contacto das Miranas."
+  image={image}
 >
   <EditorialIntro
     title="Contactos"
     description="Ainda não há um canal de contacto publicado neste site."
   />
-  <div class="shell compact-page">
+  <div class="shell compact-page contact-paths">
+    <ActionLink href="/bonecas/">Explorar a montra</ActionLink>
     <ActionLink href="/a-nossa-historia/">Conhecer as Miranas</ActionLink>
   </div>
 </BaseLayout>

@@ -1,27 +1,36 @@
 ---
-import { Image } from "astro:assets";
+import { getImage, Image } from "astro:assets";
 import type { Doll } from "./repository";
 
 interface Props {
   image: Doll["images"][number];
   sizes: string;
+  candidateWidths?: number[];
   priority?: boolean;
   framed?: boolean;
+  showCaption?: boolean;
+  fullSizeLink?: boolean;
   class?: string;
 }
 
 const {
   image,
   sizes,
+  candidateWidths = [360, 480, 720, 960],
   priority = false,
   framed = false,
+  showCaption = true,
+  fullSizeLink = false,
   class: className,
 } = Astro.props;
-const widths = [360, 540, 720, 960, 1200].filter(
-  (width) => width < image.src.width,
-);
-widths.push(Math.min(1440, image.src.width));
-const outputWidth = Math.min(960, image.src.width);
+const maxWidth = Math.min(1200, image.src.width);
+const widths = candidateWidths.filter((width) => width < maxWidth);
+widths.push(maxWidth);
+const outputWidth = Math.min(720, maxWidth);
+const enlarged = fullSizeLink
+  ? await getImage({ src: image.src, width: maxWidth, format: "webp" })
+  : undefined;
+const caption = showCaption ? image.caption : undefined;
 ---
 
 <figure
@@ -41,9 +50,14 @@ const outputWidth = Math.min(960, image.src.width);
     />
   </div>
   {
-    (image.caption || Astro.slots.has("caption")) && (
+    (caption || enlarged || Astro.slots.has("caption")) && (
       <figcaption>
-        {image.caption && <span>{image.caption}</span>}
+        {caption && <span>{caption}</span>}
+        {enlarged && (
+          <a class="photo-enlarge" href={enlarged.src}>
+            Ver fotografia em tamanho maior
+          </a>
+        )}
         <slot name="caption" />
       </figcaption>
     )

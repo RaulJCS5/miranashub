@@ -13,6 +13,7 @@ export default defineConfig(
       "playwright-report/**",
       "test-results/**",
       "MiranasHub-Starter/**",
+      ".github/modernize/.runtime/**",
     ],
   },
   js.configs.recommended,

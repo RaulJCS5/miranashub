@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feature/**", "fix/**", "chore/**", "docs/**"]
+    branches: [main, "feat/**", "feature/**", "fix/**", "chore/**", "docs/**"]
 
 permissions:
   contents: read
@@ -25,11 +25,22 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm ci --include=dev
       - run: npm run lint
       - run: npm run format:check
       - run: npm run check
       - run: npm test
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - name: Validar o build de preview
+        env:
+          CF_PAGES: "1"
+          CF_PAGES_BRANCH: chore/ci-preview
+          MIRANAS_SITE_URL: https://miranas.dosantos.org
+        run: npm run build && npm run test:build
+      - name: Validar o build de produção
+        env:
+          CF_PAGES: "1"
+          CF_PAGES_BRANCH: main
+          MIRANAS_SITE_URL: https://miranas.dosantos.org
+        run: npm run build && npm run test:build
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e

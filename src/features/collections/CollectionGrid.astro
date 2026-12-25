@@ -1,6 +1,6 @@
 ---
 import ActionLink from "../../components/ui/ActionLink.astro";
-import DollPhoto from "../catalog/DollPhoto.astro";
+import CatalogCard from "../catalog/CatalogCard.astro";
 import { collectionPath } from "../catalog/paths";
 import type { DollCollection } from "../catalog/repository";
 
@@ -17,21 +17,13 @@ const {
 
 {
   collections.length ? (
-    <ul class="catalog-grid">
-      {collections.map((collection) => (
-        <li class="catalog-card">
-          <DollPhoto
-            image={collection.images[0]}
-            sizes="(max-width: 640px) 90vw, 360px"
-            framed
-          />
-          <h2>
-            <ActionLink href={collectionPath(collection.slug)}>
-              {collection.title}
-            </ActionLink>
-          </h2>
-          <p>{collection.description}</p>
-        </li>
+    <ul class="catalog-grid" role="list">
+      {collections.map((collection, index) => (
+        <CatalogCard
+          item={collection}
+          href={collectionPath(collection.slug)}
+          priority={index === 0}
+        />
       ))}
     </ul>
   ) : (

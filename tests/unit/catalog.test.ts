@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { prepareCatalog } from "../../src/features/catalog/domain";
 import { createCatalogSchemas } from "../../src/features/catalog/schemas";
-import { readSiteOrigin } from "../../src/lib/site-origin.mjs";
+import {
+  officialSiteOrigin,
+  readSiteOrigin,
+  resolveSiteOrigin,
+} from "../../src/lib/site-origin.mjs";
 
 const { doll, collection } = createCatalogSchemas(z.string().min(1));
 
@@ -99,5 +103,53 @@ describe("origem canónica", () => {
     "https://user@exemplo.invalid",
   ])("rejeita %s", (value) => {
     expect(() => readSiteOrigin(value)).toThrow(/origem HTTPS/);
+  });
+});
+
+describe("origem de publicação na Cloudflare Pages", () => {
+  it("ativa a origem oficial quando é confirmada num build da main", () => {
+    expect(
+      resolveSiteOrigin({
+        pages: "1",
+        branch: "main",
+        siteUrl: officialSiteOrigin,
+      }),
+    ).toBe(officialSiteOrigin);
+  });
+
+  it("mantém os previews sem origem mesmo quando recebem a variável de produção", () => {
+    expect(
+      resolveSiteOrigin({
+        pages: "1",
+        branch: "develop",
+        siteUrl: officialSiteOrigin,
+      }),
+    ).toBeUndefined();
+  });
+
+  it("exige a origem oficial em produção e rejeita outro domínio", () => {
+    expect(() => resolveSiteOrigin({ pages: "1", branch: "main" })).toThrow(
+      /MIRANAS_SITE_URL/,
+    );
+    expect(() =>
+      resolveSiteOrigin({
+        pages: "1",
+        branch: "main",
+        siteUrl: "https://example.invalid",
+      }),
+    ).toThrow(/MIRANAS_SITE_URL/);
+  });
+
+  it("exige a identificação da branch em Pages", () => {
+    expect(() =>
+      resolveSiteOrigin({ pages: "1", siteUrl: officialSiteOrigin }),
+    ).toThrow(/CF_PAGES_BRANCH/);
+  });
+
+  it("permite builds locais com a origem oficial ou sem indexação", () => {
+    expect(resolveSiteOrigin({})).toBeUndefined();
+    expect(resolveSiteOrigin({ siteUrl: officialSiteOrigin })).toBe(
+      officialSiteOrigin,
+    );
   });
 });
