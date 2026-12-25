@@ -49,7 +49,10 @@ const socialUrl =
 <html lang="pt-PT">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <meta name="color-scheme" content="light dark" />
     <meta
       name="theme-color"
@@ -64,6 +67,7 @@ const socialUrl =
       data-theme-color="dark"
     />
     <script is:inline src="/theme.js"></script>
+    <script is:inline src="/mobile-navigation.js" defer></script>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta

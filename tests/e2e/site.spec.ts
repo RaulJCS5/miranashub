@@ -165,55 +165,59 @@ test("respeita o movimento reduzido e apresenta uma página de erro utilizável"
 });
 
 for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
-  test(`rotas, imagens, links e dimensões a ${width}px`, async ({ page }) => {
-    test.setTimeout(75_000);
-    await page.setViewportSize({ width, height: 900 });
-    await page.emulateMedia({
-      colorScheme: [320, 390, 768, 1440].includes(width) ? "dark" : "light",
-    });
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    page.on("console", (message) => {
-      if (message.type() === "error") errors.push(message.text());
-    });
-    page.on("response", (response) => {
-      if (response.status() >= 400)
-        errors.push(`${response.status()} ${response.url()}`);
-    });
-    const links = new Set<string>();
+  test(
+    `rotas, imagens, links e dimensões a ${width}px`,
+    { tag: "@auditoria-rotas" },
+    async ({ page }) => {
+      test.setTimeout(75_000);
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({
+        colorScheme: [320, 390, 768, 1440].includes(width) ? "dark" : "light",
+      });
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+      page.on("response", (response) => {
+        if (response.status() >= 400)
+          errors.push(`${response.status()} ${response.url()}`);
+      });
+      const links = new Set<string>();
 
-    for (const route of routes) {
-      expect((await page.goto(route))?.status(), route).toBe(200);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= window.innerWidth,
-        ),
-        route,
-      ).toBe(true);
-      for (const image of await page.locator("img").all()) {
-        await image.scrollIntoViewIfNeeded();
-        await expect
-          .poll(() =>
-            image.evaluate(
-              (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
-            ),
-          )
-          .toBe(true);
+      for (const route of routes) {
+        expect((await page.goto(route))?.status(), route).toBe(200);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= window.innerWidth,
+          ),
+          route,
+        ).toBe(true);
+        for (const image of await page.locator("img").all()) {
+          await image.scrollIntoViewIfNeeded();
+          await expect
+            .poll(() =>
+              image.evaluate(
+                (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+              ),
+            )
+            .toBe(true);
+        }
+
+        const paths = await page
+          .locator("a[href^='/']")
+          .evaluateAll((anchors) =>
+            anchors.map((anchor) => anchor.getAttribute("href") ?? ""),
+          );
+        paths.forEach((path) => links.add(path));
       }
 
-      const paths = await page
-        .locator("a[href^='/']")
-        .evaluateAll((anchors) =>
-          anchors.map((anchor) => anchor.getAttribute("href") ?? ""),
-        );
-      paths.forEach((path) => links.add(path));
-    }
-
-    for (const path of links)
-      expect((await page.request.get(path)).status(), path).toBe(200);
-    expect(errors).toEqual([]);
-  });
+      for (const path of links)
+        expect((await page.request.get(path)).status(), path).toBe(200);
+      expect(errors).toEqual([]);
+    },
+  );
 }
 
 test("o menu por toque abre a coleção de Natal no perfil de iPhone", async ({

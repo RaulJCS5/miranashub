@@ -4,6 +4,8 @@ Os tokens em `src/styles/theme.css` atribuem cores semânticas a cada tema. Em `
 
 A hierarquia usa Georgia ou outra serifada de sistema nos títulos e Noto Sans, quando instalada, ou a sans-serif do sistema no corpo. O itálico destaca frases curtas. A abertura usa uma janela arqueada e uma fotografia com prioridade de carregamento. Os cartões têm um passe-partout de tom linho, preservam o enquadramento das fotografias e oferecem uma ligação que inclui a imagem e o título. As fichas mantêm a proporção natural e oferecem ligação à imagem WebP de maior tamanho.
 
-A navegação compacta usa `details` e `summary` até 900 px e em ecrãs táteis de pouca altura. O menu tem a sua própria área de scroll quando necessário. O seletor de tema é partilhado pelo cabeçalho em todos os tamanhos. No telemóvel, a montra geral mantém um cartão por fila. A seleção da abertura e o destaque sazonal usam dois cartões por fila. O rodapé agrupa os percursos editoriais e de contacto.
+A navegação compacta usa `details` e `summary` até 900 px e em ecrãs táteis de pouca altura. O cabeçalho acompanha a leitura quando há altura disponível. Em paisagem, o menu usa a altura dinâmica do browser e tem uma área de scroll própria. Com JavaScript, também fecha com Escape e ao tocar fora. O seletor de tema é partilhado pelo cabeçalho em todos os tamanhos.
+
+As margens laterais, o cabeçalho e o rodapé usam as áreas seguras do ecrã. Nas listagens, a montra passa a uma coluna abaixo de 360 px e mantém duas colunas nos restantes telemóveis. As imagens dos cartões declaram tamanhos que acompanham a grelha. A ficha mantém a fotografia na proporção original e oferece uma área de toque de pelo menos 44 px para ampliar a imagem.
 
 O atalho para o conteúdo recebe o primeiro foco. As ações de texto e os cartões mostram foco visível, e os estados de rato mantêm-se discretos. A revelação CSS ligada ao scroll aplica-se ao texto editorial em browsers compatíveis e respeita `prefers-reduced-motion`.

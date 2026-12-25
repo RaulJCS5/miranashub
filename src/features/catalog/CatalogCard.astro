@@ -15,7 +15,7 @@ const {
   href,
   priority,
   headingLevel = 2,
-  sizes = "(max-width: 640px) 90vw, (max-width: 900px) 44vw, min(28vw, 380px)",
+  sizes = "(max-width: 359px) calc(100vw - 2.5rem), (max-width: 640px) calc((100vw - 3.4rem) / 2), (max-width: 900px) 44vw, min(28vw, 380px)",
 } = Astro.props;
 const Heading = headingLevel === 3 ? "h3" : "h2";
 ---

@@ -380,6 +380,17 @@ test("o artefacto pode ser servido estaticamente na Cloudflare Pages", async () 
     assert.deepEqual(querySelectorAll(tree, "style"), [], route);
     assert.deepEqual(querySelectorAll(tree, "[style]"), [], route);
     const scripts = querySelectorAll(tree, "script");
+    const [viewport] = attributes(tree, 'meta[name="viewport"]', "content");
+    assert.equal(
+      viewport,
+      "width=device-width, initial-scale=1, viewport-fit=cover",
+      route,
+    );
+    const mobileScripts = scripts.filter(
+      ({ attributes }) => attributes.src === "/mobile-navigation.js",
+    );
+    assert.equal(mobileScripts.length, 1, route);
+    assert.ok(Object.hasOwn(mobileScripts[0].attributes, "defer"), route);
     const themeScripts = scripts.filter(
       ({ attributes }) => attributes.src === "/theme.js",
     );
@@ -394,6 +405,7 @@ test("o artefacto pode ser servido estaticamente na Cloudflare Pages", async () 
       scripts.every(
         ({ attributes }) =>
           attributes.src === "/theme.js" ||
+          attributes.src === "/mobile-navigation.js" ||
           (attributes.type === "application/ld+json" && !attributes.src),
       ),
       route,

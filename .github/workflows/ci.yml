@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feat/**", "feature/**", "fix/**", "chore/**", "docs/**"]
+    branches: [main]
 
 permissions:
   contents: read
@@ -45,4 +45,7 @@ jobs:
           MIRANAS_CONTACT_EMAIL: ""
         run: npm run build && npm run test:build
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:e2e
+      - name: Validar os percursos em browser
+        env:
+          PLAYWRIGHT_PROFILE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
+        run: npm run test:e2e

@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 const baseURL = "http://127.0.0.1:4321";
+const pullRequestProfile = process.env.PLAYWRIGHT_PROFILE === "pr";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -11,6 +12,10 @@ export default defineConfig({
   projects: (["chromium", "firefox", "webkit"] as const).map((browserName) => ({
     name: browserName,
     use: { browserName },
+    grepInvert:
+      pullRequestProfile && browserName !== "chromium"
+        ? /@auditoria-rotas\b/
+        : undefined,
   })),
   webServer: {
     command: "npm run preview -- --host 127.0.0.1 --port 4321 --strictPort",
