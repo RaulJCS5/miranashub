@@ -35,7 +35,7 @@ Usa a imagem v3. Confirma que qualquer valor de `NODE_VERSION` no painel coincid
 
 A integração fornece `CF_PAGES`, `CF_PAGES_BRANCH` e `CF_PAGES_COMMIT_SHA`. O Astro exige a origem oficial nos builds Pages de `main`. As restantes branches geram HTML e cabeçalhos com `noindex`, mesmo se receberem a variável de produção. Também há regras `X-Robots-Tag` para o domínio público padrão e os aliases de preview do Pages. O `robots.txt` permite a leitura da diretiva. Para restringir o acesso humano ao preview, configura Cloudflare Access. [Variáveis do Pages](https://developers.cloudflare.com/pages/configuration/build-configuration/#environment-variables) · [Previews do Pages](https://developers.cloudflare.com/pages/configuration/preview-deployments/).
 
-Quando houver um endereço de email autorizado para divulgação, define `MIRANAS_CONTACT_EMAIL` nas variáveis do ambiente de build do Pages. O endereço fica público no HTML e os pedidos abrem na aplicação de email da pessoa que visita o site. Nas fichas, o assunto inclui o nome da boneca. Localmente, usa a mesma variável no terminal ou em `.env`. Quando está por definir, a página de contactos informa que ainda não há um canal publicado.
+O formulário em `/contacta-nos/` usa um Worker independente em `/api/contact`. O site e as suas páginas continuam a ser produzidos e publicados pelo Pages. As chaves e a ativação do Worker estão descritas no [guia de email](EMAIL-SETUP.md).
 
 ## Domínio, DNS e HTTPS
 
