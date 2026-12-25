@@ -10,11 +10,12 @@ const pathsOf = (svg: string) =>
   );
 
 describe("variantes da marca", () => {
-  it("partilha apenas o contorno da boneca e o coração nas versões rosa e branca", async () => {
-    const [pink, white, favicon, lightFavicon] = await Promise.all(
+  it("preserva o contorno da boneca e o coração em todos os símbolos vetoriais", async () => {
+    const [pink, white, black, favicon, lightFavicon] = await Promise.all(
       [
         "logo-pink.svg",
         "logo-white.svg",
+        "logo-black.svg",
         "tab-icon.svg",
         "tab-icon-light.svg",
       ].map((file) => readFile(new URL(file, directory), "utf8")),
@@ -22,6 +23,7 @@ describe("variantes da marca", () => {
 
     expect(pathsOf(pink)).toHaveLength(2);
     expect(white).toBe(pink.replaceAll('fill="#f09fd1"', 'fill="#ffffff"'));
+    expect(black).toBe(pink.replaceAll('fill="#f09fd1"', 'fill="#000000"'));
     expect(favicon).toBe(white);
     expect(lightFavicon).toBe(
       pink.replaceAll('fill="#f09fd1"', 'fill="#824260"'),

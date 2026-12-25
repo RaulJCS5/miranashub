@@ -6,6 +6,7 @@ A assinatura é «Não têm boca, porque falam com o coração.». O PNG canóni
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `logo-pink.svg`             | Símbolo principal do site nos dois temas.                                                                            |
 | `logo-white.svg`            | Símbolo para superfícies escuras ou coloridas.                                                                       |
+| `logo-black.svg`            | Símbolo preto para superfícies claras quando é necessária uma variante monocromática.                                |
 | `tab-icon.svg`              | Variante branca para separadores em interfaces escuras.                                                              |
 | `tab-icon-light.svg`        | Variante rosa escura para separadores em interfaces claras.                                                          |
 | `apple-touch-icon.png`      | Variante rosa de 180 × 180 px para atalhos Apple. O dispositivo pode compor a transparência com o seu próprio fundo. |
