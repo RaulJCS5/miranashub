@@ -8,6 +8,7 @@ const center = 627;
 const radius = 562;
 const pink = "#f09fd1";
 const white = "#ffffff";
+const black = "#000000";
 
 // Um limiar a meio nível evita interseções nos vértices da grelha de píxeis.
 function traceContours(pixels, width, height) {
@@ -205,6 +206,7 @@ const whiteLogo = svg(white);
 await Promise.all([
   writeFile(new URL("logo-pink.svg", output), pinkLogo),
   writeFile(new URL("logo-white.svg", output), whiteLogo),
+  writeFile(new URL("logo-black.svg", output), svg(black)),
   writeFile(new URL("tab-icon.svg", output), whiteLogo),
   writeFile(new URL("../favicon.ico", output), await ico(whiteLogo)),
   writeFile(new URL("apple-touch-icon.png", output), await png(pinkLogo, 180)),
