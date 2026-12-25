@@ -71,9 +71,14 @@ test("dá acesso às duas bonecas de Natal a partir de Épocas especiais", async
   for (const doll of publicDolls.filter(
     ({ collectionId }) => collectionId === "miranas-natal",
   )) {
+    const path = dollPath(doll.slug);
+    expect((await page.request.get(path)).status(), path).toBe(200);
     await dolls.getByRole("link", { name: doll.title }).click();
-    await expect(page).toHaveURL(dollPath(doll.slug));
-    expect((await page.reload())?.status()).toBe(200);
+    await expect(page).toHaveURL(path);
+    expect([200, 304], `Estado após recarregar ${path}`).toContain(
+      (await page.reload())?.status(),
+    );
+    await expect(page).toHaveURL(path);
     await expect(page.getByRole("heading", { name: doll.title })).toBeVisible();
     await page.getByRole("link", { name: "Natal", exact: true }).click();
     await expect(page).toHaveURL("/colecoes/natal/");
