@@ -9,7 +9,6 @@ import { contactRequest, readContactBody } from "./request";
 export interface ContactEnv {
   MIRANAS_CONTACT_ENABLED?: string;
   MIRANAS_CONTACT_ORIGIN?: string;
-  MIRANAS_EMAIL_PROVIDER?: string;
   RESEND_API_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
   CONTACT_RATE_LIMITER?: {
@@ -30,6 +29,15 @@ function reply(status: number, body: object, headers?: Record<string, string>) {
       ...headers,
     },
   });
+}
+
+function serviceFailure(
+  stage: "configuration" | "rate_limit" | "turnstile" | "resend",
+  status: 502 | 503 | 504,
+  error = "unavailable",
+) {
+  console.warn("miranas.contact.service_failure", { stage, status });
+  return reply(status, { error });
 }
 
 export async function handleContact(
@@ -54,26 +62,33 @@ export async function handleContact(
   } = env;
   const enabled =
     env.MIRANAS_CONTACT_ENABLED === "true" &&
-    env.MIRANAS_EMAIL_PROVIDER === "resend" &&
-    Boolean(apiKey && secret && limiter);
+    Boolean(apiKey?.trim() && secret?.trim() && limiter);
 
-  if (request.method === "GET")
+  if (request.method === "GET") {
+    if (env.MIRANAS_CONTACT_ENABLED === "true" && !enabled) {
+      console.warn("miranas.contact.service_failure", {
+        stage: "configuration",
+        status: 503,
+      });
+    }
     return reply(enabled ? 200 : 503, { available: enabled });
+  }
   if (request.method !== "POST")
     return reply(405, { error: "method" }, { Allow: "GET, POST" });
   if (request.headers.get("Origin") !== origin)
     return reply(403, { error: "origin" });
   if (!enabled || !apiKey || !secret || !limiter)
-    return reply(503, { error: "unavailable" });
+    return serviceFailure("configuration", 503);
   if (
     request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !==
     "application/json"
   )
     return reply(415, { error: "type" });
 
+  let stage: "rate_limit" | "turnstile" | "resend" = "rate_limit";
   try {
     const ip = request.headers.get("CF-Connecting-IP");
-    if (!ip) return reply(503, { error: "unavailable" });
+    if (!ip) return serviceFailure(stage, 503);
     if (!(await limiter.limit({ key: ip })).success)
       return reply(429, { error: "rate_limit" }, { "Retry-After": "60" });
 
@@ -91,6 +106,7 @@ export async function handleContact(
       return reply(400, { error: "invalid", fields });
     }
 
+    stage = "turnstile";
     const result = await fetcher(
       "https://challenges.cloudflare.com/turnstile/v0/siteverify",
       {
@@ -99,7 +115,7 @@ export async function handleContact(
         signal: AbortSignal.timeout(5000),
       },
     );
-    if (!result.ok) return reply(503, { error: "unavailable" });
+    if (!result.ok) return serviceFailure(stage, 503);
     const verification = (await result.json()) as {
       success?: boolean;
       hostname?: string;
@@ -112,15 +128,19 @@ export async function handleContact(
     )
       return reply(422, { error: "challenge" });
 
-    const sent = await resendProvider(apiKey, fetcher).send(
+    stage = "resend";
+    const outcome = await resendProvider(apiKey, fetcher).send(
       contactEmailTemplate(data.data),
       data.data.idempotencyKey,
     );
-    return sent
-      ? reply(200, { sent: true })
-      : reply(502, { error: "delivery" });
-  } catch {
-    return reply(503, { error: "unavailable" });
+    if (outcome === "accepted") return reply(200, { sent: true });
+    if (outcome === "busy") return serviceFailure(stage, 503, "provider_busy");
+    return serviceFailure(stage, 502, "delivery");
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "TimeoutError") {
+      return serviceFailure(stage, 504);
+    }
+    return serviceFailure(stage, 503);
   }
 }
 

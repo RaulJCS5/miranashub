@@ -72,6 +72,11 @@ test("valida os campos e confirma o envio apenas após resposta do endpoint", as
   );
   let attempts = 0;
   let requestKey: string | undefined;
+  let firstSubmittedAt: string | undefined;
+  let releaseFirst: () => void = () => undefined;
+  const firstResponse = new Promise<void>((resolve) => {
+    releaseFirst = resolve;
+  });
   await page.route(contactEndpoint, async (route) => {
     if (route.request().method() === "GET") {
       await route.fulfill({ json: { available: true } });
@@ -86,9 +91,12 @@ test("valida os campos e confirma o envio apenas após resposta do endpoint", as
     attempts += 1;
     if (attempts === 1) {
       requestKey = request.idempotencyKey;
+      firstSubmittedAt = request.submittedAt;
+      await firstResponse;
       await route.fulfill({ status: 502, json: { error: "delivery" } });
     } else {
       expect(request.idempotencyKey).toBe(requestKey);
+      expect(request.submittedAt).toBe(firstSubmittedAt);
       await route.fulfill({ json: { sent: true } });
     }
   });
@@ -100,17 +108,105 @@ test("valida os campos e confirma o envio apenas após resposta do endpoint", as
   await send.click();
   expect(attempts).toBe(0);
   await page.getByLabel("Nome").fill("Ana Exemplo");
-  await page.getByLabel("Email", { exact: true }).fill("ana@example.invalid");
+  const email = page.getByLabel("Email", { exact: true });
+  await email.fill("email-invalido");
   await expect(page.getByLabel("Assunto")).toHaveValue("boneca");
   await page
     .getByLabel("Mensagem", { exact: true })
     .fill("Quero saber mais sobre esta Mirana.");
   await send.click();
+  expect(attempts).toBe(0);
+  expect(
+    await email.evaluate(
+      (input: HTMLInputElement) => input.validity.typeMismatch,
+    ),
+  ).toBe(true);
+  await email.fill("ana@example.invalid");
+  await send.click();
+  await expect.poll(() => attempts).toBe(1);
+  await expect(send).toBeDisabled();
+  await expect(page.getByLabel("Nome")).toBeEditable();
+  await page
+    .locator("form")
+    .evaluate((form: HTMLFormElement) => form.requestSubmit());
+  releaseFirst();
   await expect(page.getByRole("alert")).toContainText(
     "Não foi possível confirmar o envio.",
   );
   await expect(page.getByLabel("Nome")).toHaveValue("Ana Exemplo");
   await send.click();
-  await expect(page.getByRole("status")).toContainText("Mensagem enviada.");
+  await expect(page.getByRole("status")).toContainText(
+    "Mensagem aceite para envio.",
+  );
+  expect(attempts).toBe(2);
   await expect(page.getByLabel("Nome")).toHaveValue("");
+});
+
+test("permite preencher e usar Tab em mobile sem chave de Turnstile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route(/\/contacta-nos\/$/, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      /data-site-key(?:="[^"]*")?/,
+      'data-site-key=""',
+    );
+    await route.fulfill({ response, body });
+  });
+  await page.goto(contactPath);
+  const name = page.getByLabel("Nome");
+  const email = page.getByLabel("Email", { exact: true });
+  const phone = page.getByLabel("Telefone");
+  const subject = page.getByLabel("Assunto");
+  const message = page.getByLabel("Mensagem", { exact: true });
+  await name.click();
+  await page.keyboard.insertText("Ana Exemplo");
+  await expect(name).toHaveValue("Ana Exemplo");
+  await page.keyboard.press("Tab");
+  await expect(email).toBeFocused();
+  await email.fill("ana@example.invalid");
+  await page.keyboard.press("Tab");
+  await expect(phone).toBeFocused();
+  await phone.fill("+351 912 345 678");
+  await page.keyboard.press("Tab");
+  await expect(subject).toBeFocused();
+  await subject.selectOption("geral");
+  await page.keyboard.press("Tab");
+  await expect(message).toBeFocused();
+  await message.fill("Primeiro texto");
+  await message.fill("");
+  await page.keyboard.insertText("Mensagem editada.");
+  await expect(message).toHaveValue("Mensagem editada.");
+  await expect(
+    page.getByRole("button", { name: "Enviar mensagem" }),
+  ).toBeDisabled();
+});
+
+test("mantém os campos editáveis quando o script Turnstile falha", async ({
+  page,
+}) => {
+  await page.route(/\/contacta-nos\/$/, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      /data-site-key(?:="[^"]*")?/,
+      'data-site-key="sitekey-de-teste"',
+    );
+    await route.fulfill({ response, body });
+  });
+  await page.route(contactEndpoint, (route) =>
+    route.fulfill({ json: { available: true } }),
+  );
+  await page.route("https://challenges.cloudflare.com/turnstile/**", (route) =>
+    route.abort(),
+  );
+  await page.goto(contactPath);
+  await expect(page.getByRole("status")).toContainText(
+    "A verificação de segurança está indisponível.",
+  );
+  await page.getByLabel("Nome").fill("Ana Exemplo");
+  await expect(page.getByLabel("Nome")).toHaveValue("Ana Exemplo");
+  await expect(
+    page.getByRole("button", { name: "Enviar mensagem" }),
+  ).toBeDisabled();
 });

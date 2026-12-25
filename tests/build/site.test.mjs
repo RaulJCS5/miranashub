@@ -182,7 +182,15 @@ test("o formulário e o rodapé usam as ligações públicas configuradas", asyn
     contactEndpoint,
   ]);
   assert.deepEqual(attributes(contacts, "main form", "method"), ["post"]);
-  assert.equal(querySelectorAll(contacts, "main fieldset[disabled]").length, 1);
+  for (const tag of ["fieldset", "input", "select", "textarea"]) {
+    assert.equal(querySelectorAll(contacts, `main ${tag}[disabled]`).length, 0);
+    assert.equal(querySelectorAll(contacts, `main ${tag}[readonly]`).length, 0);
+  }
+  if (process.env.PUBLIC_TURNSTILE_SITE_KEY) {
+    assert.deepEqual(attributes(contacts, "main form", "data-site-key"), [
+      process.env.PUBLIC_TURNSTILE_SITE_KEY.trim(),
+    ]);
+  }
   assert.equal(
     querySelectorAll(contacts, 'main button[type="submit"][disabled]').length,
     1,

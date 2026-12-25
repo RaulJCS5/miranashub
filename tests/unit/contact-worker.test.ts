@@ -18,6 +18,7 @@ const message = {
   creation: "natal-fitas-vermelhas",
   token: "token-de-teste",
   idempotencyKey: "42281e2d-2ac0-46e7-9e45-fff54ad1a096",
+  submittedAt: "2026-12-25T12:15:00.000Z",
 };
 
 function submit(data: unknown = message, origin = officialSiteOrigin) {
@@ -36,7 +37,6 @@ function setup() {
   const limit = vi.fn(async () => ({ success: true }));
   const env = {
     MIRANAS_CONTACT_ENABLED: "true",
-    MIRANAS_EMAIL_PROVIDER: "resend",
     RESEND_API_KEY: "resend-test",
     TURNSTILE_SECRET_KEY: "turnstile-test",
     CONTACT_RATE_LIMITER: { limit },
@@ -63,6 +63,15 @@ describe("Worker de contacto", () => {
         await handleContact(
           submit(),
           { ...env, RESEND_API_KEY: undefined },
+          fetcher,
+        )
+      ).status,
+    ).toBe(503);
+    expect(
+      (
+        await handleContact(
+          new Request(url),
+          { ...env, TURNSTILE_SECRET_KEY: undefined },
           fetcher,
         )
       ).status,
@@ -105,6 +114,8 @@ describe("Worker de contacto", () => {
 
   it.each([
     { email: "endereço inválido" },
+    { token: undefined },
+    { submittedAt: "ontem" },
     { subject: "reserva" },
     { message: " " },
     { message: "x".repeat(contactLimits.message + 1) },
@@ -124,7 +135,8 @@ describe("Worker de contacto", () => {
   );
 
   it.each([
-    { success: false },
+    { success: false, "error-codes": ["invalid-input-response"] },
+    { success: false, "error-codes": ["timeout-or-duplicate"] },
     { hostname: "outro.example.invalid" },
     { action: "outra" },
   ])(
@@ -166,7 +178,9 @@ describe("Worker de contacto", () => {
     });
     expect(payload.text).toContain(message.message);
     expect(payload.text).toContain(message.creation);
-    expect(payload.html).toBeUndefined();
+    expect(payload.text).toContain("2026-12-25 12:15:00.000");
+    expect(payload.html).toContain(message.idempotencyKey);
+    expect(payload.html).toContain(message.message);
   });
 
   it.each([502, 200])(
@@ -184,4 +198,71 @@ describe("Worker de contacto", () => {
       await expect(response.json()).resolves.toEqual({ error: "delivery" });
     },
   );
+
+  it("escapa valores no HTML e conserva o mesmo conteúdo na nova tentativa", async () => {
+    const { env, fetcher, verification } = setup();
+    fetcher
+      .mockReset()
+      .mockResolvedValueOnce(Response.json(verification))
+      .mockResolvedValueOnce(Response.json({ id: "email-de-teste" }))
+      .mockResolvedValueOnce(Response.json(verification))
+      .mockResolvedValueOnce(Response.json({ id: "email-de-teste" }));
+    const contact = {
+      ...message,
+      name: "Ana <exemplo>",
+      message: "<b>texto & mensagem</b>\nMais uma linha.",
+    };
+    await handleContact(submit(contact), env, fetcher);
+    await handleContact(
+      submit({ ...contact, token: "novo-token" }),
+      env,
+      fetcher,
+    );
+    const first = fetcher.mock.calls[1][1];
+    const retry = fetcher.mock.calls[3][1];
+    expect(first?.body).toBe(retry?.body);
+    expect(new Headers(first?.headers).get("Idempotency-Key")).toBe(
+      new Headers(retry?.headers).get("Idempotency-Key"),
+    );
+    const email = JSON.parse(String(first?.body));
+    expect(email.text).toContain(contact.message);
+    expect(email.html).toContain("Ana &lt;exemplo&gt;");
+    expect(email.html).toContain(
+      "&lt;b&gt;texto &amp; mensagem&lt;/b&gt;<br>Mais uma linha.",
+    );
+    expect(email.html).not.toContain("<b>texto");
+  });
+
+  it("trata indisponibilidade temporária do Resend", async () => {
+    const { env, fetcher, verification } = setup();
+    fetcher
+      .mockReset()
+      .mockResolvedValueOnce(Response.json(verification))
+      .mockResolvedValueOnce(new Response(null, { status: 429 }));
+    const response = await handleContact(submit(), env, fetcher);
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({ error: "provider_busy" });
+  });
+
+  it("devolve 504 no timeout e só regista a etapa e o estado", async () => {
+    const { env, fetcher, verification } = setup();
+    const warning = vi
+      .spyOn(console, "warn")
+      .mockImplementation(() => undefined);
+    try {
+      fetcher
+        .mockReset()
+        .mockResolvedValueOnce(Response.json(verification))
+        .mockRejectedValueOnce(new DOMException(message.email, "TimeoutError"));
+      const response = await handleContact(submit(), env, fetcher);
+      expect(response.status).toBe(504);
+      await expect(response.json()).resolves.toEqual({ error: "unavailable" });
+      expect(warning).toHaveBeenCalledExactlyOnceWith(
+        "miranas.contact.service_failure",
+        { stage: "resend", status: 504 },
+      );
+    } finally {
+      warning.mockRestore();
+    }
+  });
 });

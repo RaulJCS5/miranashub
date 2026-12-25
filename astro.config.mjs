@@ -7,11 +7,10 @@ import { parse } from "ultrahtml";
 import { querySelectorAll } from "ultrahtml/selector";
 import { resolveSiteOrigin } from "./src/lib/site-origin.mjs";
 
-const variables = loadEnv(
-  process.env.NODE_ENV ?? "production",
-  process.cwd(),
+const variables = loadEnv(process.env.NODE_ENV ?? "production", process.cwd(), [
   "MIRANAS_",
-);
+  "PUBLIC_TURNSTILE_SITE_KEY",
+]);
 const site = resolveSiteOrigin({
   siteUrl: variables.MIRANAS_SITE_URL,
   workers: process.env.WORKERS_CI,
@@ -20,6 +19,16 @@ const site = resolveSiteOrigin({
   branch: process.env.CF_PAGES_BRANCH,
 });
 const outDir = "./dist/";
+
+if (
+  site &&
+  process.env.WORKERS_CI === "1" &&
+  !variables.PUBLIC_TURNSTILE_SITE_KEY?.trim()
+) {
+  console.warn(
+    "PUBLIC_TURNSTILE_SITE_KEY em falta. O envio pelo formulário ficará indisponível.",
+  );
+}
 
 /** @type {import("astro").AstroIntegration} */
 const previewHeaders = {
@@ -63,7 +72,7 @@ export default defineConfig({
   integrations: site ? [sitemapIntegration] : [previewHeaders],
   env: {
     schema: {
-      MIRANAS_TURNSTILE_SITE_KEY: envField.string({
+      PUBLIC_TURNSTILE_SITE_KEY: envField.string({
         context: "server",
         access: "public",
         optional: true,
