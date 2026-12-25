@@ -36,7 +36,8 @@ Antes dos testes do build e dos E2E executa `npm run build`. Para os E2E, instal
 - [Contribuir](CONTRIBUTING.md)
 - [GitHub e regras da main](docs/deployment/GITHUB_RULESETS.md)
 - [Publicar através do Cloudflare Workers](docs/DEPLOYMENT.md)
-- [Configurar contactos, email e redes sociais](docs/EMAIL-SETUP.md)
+- [Configurar contactos, Turnstile, Resend e redes sociais](docs/EMAIL-SETUP.md)
+- [Verificar a publicação em produção](docs/DEPLOYMENT.md#verificar-em-produção)
 - [Evolução do projeto](docs/roadmap/ROADMAP.md)
 
 ## Validação das dependências

@@ -26,6 +26,17 @@ O Workers Builds instala as dependências antes do build e usa a versão do Wran
 
 [Domínios personalizados](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
 
+## Verificar em produção
+
+Depois da aprovação do PR e de um deploy bem-sucedido:
+
+1. No Worker `miranashub`, confirma que o deployment ativo corresponde ao commit integrado. Abre o domínio por HTTPS e verifica a página inicial, a navegação, a coleção de Natal, as duas fichas de Natal, `/robots.txt`, `/sitemap-index.xml` e uma URL inexistente com HTTP 404. Experimenta a navegação e os temas claro e escuro no computador e num telemóvel.
+2. Em `/contacta-nos/`, escreve e edita os campos antes de interagir com o Turnstile. Usa Tab entre os campos e confirma que o botão espera pela verificação. Em `/api/contact`, HTTP 200 com `{"available":true}` indica que o Worker está ativo para receber pedidos. HTTP 503 com `{"available":false}` indica que o envio está suspenso ou que falta configuração.
+3. Envia uma única mensagem de ensaio a partir da página, usando um endereço teu. Confirma a aceitação no site, o evento no Resend, a entrega na caixa Zoho e a resposta para o endereço indicado pelo visitante. Durante o ensaio, verifica os logs em direto do Worker. Consulta o [diagnóstico de email](EMAIL-SETUP.md#diagnóstico) em caso de falha.
+4. Confirma no âmbito editorial os perfis sociais temporários e a identificação pública do responsável na política de privacidade. Confirma a continuidade do plano do Zoho e mantém o domínio verificado no Resend.
+
+A configuração de rotas e do domínio permanece no painel. O `wrangler.jsonc` mantém `keep_vars` para preservar as variáveis do painel. O Wrangler conserva os secrets do Worker e o deploy usa apenas Static Assets e o binding de rate limiting. [Configuração e preservação de variáveis, rotas e secrets](https://developers.cloudflare.com/workers/wrangler/configuration/#source-of-truth)
+
 ## Validar ou reverter
 
 ```sh

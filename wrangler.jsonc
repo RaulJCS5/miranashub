@@ -14,9 +14,6 @@
   },
   "keep_vars": true,
   "send_metrics": false,
-  "vars": {
-    "MIRANAS_EMAIL_PROVIDER": "resend",
-  },
   "ratelimits": [
     {
       "name": "CONTACT_RATE_LIMITER",

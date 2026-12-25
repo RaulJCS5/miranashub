@@ -32,6 +32,7 @@ export const contactRequest = z.strictObject({
     .optional(),
   token: z.string().min(1).max(contactLimits.token),
   idempotencyKey: z.uuid(),
+  submittedAt: z.iso.datetime({ precision: 3 }).optional(),
 });
 
 export async function readContactBody(request: Request) {

@@ -1,5 +1,5 @@
 ---
-import { MIRANAS_TURNSTILE_SITE_KEY } from "astro:env/server";
+import { PUBLIC_TURNSTILE_SITE_KEY } from "astro:env/server";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import EditorialIntro from "../components/ui/EditorialIntro.astro";
 import {
@@ -25,11 +25,11 @@ const description =
       class="contact-form"
       action={contactEndpoint}
       method="post"
-      data-site-key={MIRANAS_TURNSTILE_SITE_KEY?.trim() ?? ""}
+      data-site-key={PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? ""}
       data-turnstile-action={turnstileAction}
       data-creation-limit={contactLimits.creation}
     >
-      <fieldset disabled>
+      <fieldset>
         <legend class="contact-legend">A tua mensagem</legend>
         <p>Os campos são obrigatórios, exceto o telefone.</p>
         <div class="contact-fields">

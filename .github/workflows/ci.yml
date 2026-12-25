@@ -40,6 +40,7 @@ jobs:
         env:
           WORKERS_CI: "1"
           WORKERS_CI_BRANCH: main
+          PUBLIC_TURNSTILE_SITE_KEY: site-key-de-teste
         run: npm run build && npm run test:build
       - name: Validar o pacote do Cloudflare Worker
         run: npx --no-install wrangler deploy --dry-run

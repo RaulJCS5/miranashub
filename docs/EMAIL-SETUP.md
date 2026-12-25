@@ -2,7 +2,7 @@
 
 O endereço oficial é `miranas@dosantos.org`. A caixa existe no Zoho Mail e a receção foi testada. Este endereço recebe o formulário e permite às artesãs responder à pessoa que escreveu. O remetente autenticado do formulário é o mesmo endereço e o `Reply-To` contém o email introduzido pelo visitante.
 
-O Worker `miranashub` publica o site estático e serve o endpoint `/api/contact` no domínio oficial. O formulário exige que a verificação de segurança, as credenciais e o limite de pedidos estejam disponíveis. O endereço de email permanece visível durante a configuração.
+O Worker `miranashub` publica o site estático e serve o endpoint `/api/contact` no domínio oficial. Os campos podem ser preenchidos em qualquer estado. O botão de envio é disponibilizado quando o Worker está ativo e o Turnstile conclui a verificação. A ligação de email direto permanece acessível.
 
 ## Caixa de correio e DNS
 
@@ -22,11 +22,10 @@ Cria um widget Turnstile gerido para `miranas.dosantos.org`, com a verificação
 
 | Local                             | Nome                         | Valor                                                                                         |
 | --------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------- |
-| Workers Builds, variável de build | `MIRANAS_TURNSTILE_SITE_KEY` | Site key do widget                                                                            |
+| Workers Builds, variável de build | `PUBLIC_TURNSTILE_SITE_KEY`  | Site key do widget                                                                            |
 | Workers Builds, variável de build | `MIRANAS_PRIVACY_CONTROLLER` | Identificação pública do responsável pelo tratamento                                          |
 | Worker, secret                    | `TURNSTILE_SECRET_KEY`       | Chave privada do widget                                                                       |
 | Worker, secret                    | `RESEND_API_KEY`             | Chave de envio do Resend                                                                      |
-| Worker, variável                  | `MIRANAS_EMAIL_PROVIDER`     | `resend`                                                                                      |
 | Worker, variável                  | `MIRANAS_CONTACT_ENABLED`    | `false` durante a preparação, `true` quando autorizares a ativação                            |
 | Worker, variável opcional         | `MIRANAS_CONTACT_ORIGIN`     | Origem HTTPS exata de um ambiente de ensaio. Em produção deixa por definir                    |
 | Worker, binding                   | `CONTACT_RATE_LIMITER`       | Configurado em Wrangler, 5 pedidos por minuto, por origem de rede e localização da Cloudflare |
@@ -39,7 +38,18 @@ O Worker omite o corpo das mensagens e os detalhes dos fornecedores nos logs da 
 
 Configura a chave pública do Turnstile e a identificação do responsável nas variáveis de build. Guarda os dois secrets em **Settings → Variables and Secrets** do Worker `miranashub`. O [guia de publicação](DEPLOYMENT.md) indica a configuração base do Worker.
 
-Quando a política de privacidade estiver confirmada, ativa o envio com `MIRANAS_CONTACT_ENABLED=true` no painel. Confirma que `GET /api/contact` responde com HTTP 200 e `{"available":true}`. Envia uma mensagem pelo formulário, confirma a receção no Zoho e verifica o `Reply-To`. Para suspender o formulário, repõe `MIRANAS_CONTACT_ENABLED=false`.
+Quando a política de privacidade estiver confirmada, ativa o envio com `MIRANAS_CONTACT_ENABLED=true` no painel. Esta variável permite suspender só o envio, com `false`, sem recorrer a um deploy Git ou alterar as credenciais. O endpoint público `GET /api/contact` indica apenas disponibilidade. Um HTTP 200 com `{"available":true}` confirma que as configurações de runtime estão presentes.
+
+### Diagnóstico
+
+- **Campos editáveis e botão indisponível.** Confirma que `PUBLIC_TURNSTILE_SITE_KEY` está nas variáveis de build e que o build ativo foi realizado depois de a definir. Em caso de HTTP 503 na API, valida a ativação, a presença dos dois secrets e o binding `CONTACT_RATE_LIMITER`.
+- **A verificação de segurança falha.** Confirma que a chave pública e a privada pertencem ao mesmo widget Managed e que o widget autoriza `miranas.dosantos.org`. O Worker valida a resposta do Siteverify, o hostname e a ação `miranas_contact` em cada POST. O widget renova desafios expirados.
+- **O envio falha ou demora.** Usa **Logs → Live** do Worker durante um único ensaio autorizado. A mensagem `miranas.contact.service_failure` indica apenas a etapa e o estado HTTP, sem IP, conteúdo, credenciais ou respostas dos fornecedores. No Resend, verifica a permissão de envio da chave e o estado do domínio. Um limite temporário pode exigir nova tentativa. A mesma mensagem conserva a referência, a hora da primeira tentativa e a chave de idempotência durante a nova tentativa. O Resend aceita a chave durante 24 horas.
+- **A página confirma aceitação, mas a mensagem não chegou.** Consulta o evento de envio no Resend e verifica a caixa e o spam no Zoho. A confirmação no site indica que a API do Resend aceitou o pedido. A entrega e a possibilidade de responder confirmam-se na caixa de correio.
+
+O envio usa a API HTTPS do Resend, com remetente `Miranas <miranas@dosantos.org>` e o email do visitante em `Reply-To`. O Zoho recebe a mensagem e não requer credenciais no Worker. Mantém a configuração já comunicada para `dosantos.org`: região Ireland, Return-Path `send` e seguimento de aberturas e cliques desativado. A referência técnica e a hora UTC da primeira tentativa constam das versões HTML e texto. Usa o [procedimento de verificação em produção](DEPLOYMENT.md#verificar-em-produção) para fechar o ensaio.
+
+[Validação Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) · [Envio por API e formatos de email](https://resend.com/docs/api-reference/emails/send-email) · [Chaves de idempotência](https://resend.com/docs/dashboard/emails/idempotency-keys)
 
 ## Redes sociais e evolução
 
@@ -58,4 +68,4 @@ O endereço oficial e o contrato do formulário vivem em `src/lib/contact.ts`. O
 - [ ] Rever a política de privacidade e configurar `MIRANAS_PRIVACY_CONTROLLER`.
 - [ ] Enviar uma mensagem real de ensaio, confirmar a receção no Zoho e testar o `Reply-To`.
 - [ ] Confirmar que o frontend mostra indisponibilidade quando o Worker está desligado.
-- [ ] Após validação e aprovação do PR, ativar o Worker e confirmar o envio no domínio oficial.
+- [ ] Confirmar o plano atual do Zoho e a continuidade da caixa oficial antes de terminar uma eventual avaliação.

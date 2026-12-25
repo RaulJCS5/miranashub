@@ -37,7 +37,6 @@ describe("encaminhamento do Worker", () => {
     const response = await worker.fetch(request, {
       ASSETS: { fetch },
       MIRANAS_CONTACT_ENABLED: "true",
-      MIRANAS_EMAIL_PROVIDER: "resend",
     });
 
     expect(response.status).toBe(503);
