@@ -163,6 +163,8 @@ test("cada ficha permite abrir as fotografias e encontrar os contactos", async (
       decodeURIComponent(new URL(emailLink).pathname),
       configuredEmail,
     );
+  } else if (configuredEmail === "") {
+    assert.equal(emailLink, undefined);
   }
 
   for (const { slug, title, images } of publicDolls) {

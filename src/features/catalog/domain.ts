@@ -7,6 +7,11 @@ interface Entry {
 
 interface DollEntry extends Entry {
   collectionId?: string;
+  featured: boolean;
+}
+
+interface CollectionEntry extends Entry {
+  seasonal: boolean;
 }
 
 function indexEntries(entries: Entry[], label: string) {
@@ -31,7 +36,7 @@ function published<T extends Entry>(entries: T[]) {
     .sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug, "pt-PT"));
 }
 
-export function prepareCatalog<T extends DollEntry, C extends Entry>(
+export function prepareCatalog<T extends DollEntry, C extends CollectionEntry>(
   dolls: T[],
   collections: C[],
 ) {
@@ -51,12 +56,26 @@ export function prepareCatalog<T extends DollEntry, C extends Entry>(
   }
 
   const publicDolls = published(dolls);
-  const populatedIds = new Set(publicDolls.map((doll) => doll.collectionId));
+  const dollsByCollection = new Map<string, T[]>();
+  for (const doll of publicDolls) {
+    if (!doll.collectionId) continue;
+    const members = dollsByCollection.get(doll.collectionId);
+    if (members) members.push(doll);
+    else dollsByCollection.set(doll.collectionId, [doll]);
+  }
+  const publicCollections = published(collections).filter(({ id }) =>
+    dollsByCollection.has(id),
+  );
 
   return {
     dolls: publicDolls,
-    collections: published(collections).filter((entry) =>
-      populatedIds.has(entry.id),
+    collections: publicCollections,
+    collectionsById: new Map(
+      publicCollections.map((entry) => [entry.id, entry]),
     ),
+    dollsByCollection,
+    featuredDoll:
+      publicDolls.find(({ featured }) => featured) ?? publicDolls[0],
+    seasonalCollections: publicCollections.filter(({ seasonal }) => seasonal),
   };
 }

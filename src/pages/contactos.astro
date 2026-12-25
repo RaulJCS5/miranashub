@@ -5,8 +5,8 @@ import ActionLink from "../components/ui/ActionLink.astro";
 import { getCatalog } from "../features/catalog/repository";
 import { contactEmail, contactMailto } from "../lib/contact";
 
-const { dolls } = await getCatalog();
-const image = (dolls.find(({ featured }) => featured) ?? dolls[0])?.images[0];
+const { featuredDoll } = await getCatalog();
+const image = featuredDoll?.images[0];
 const emailLink = contactMailto();
 const description = emailLink
   ? "Envia um email para saber mais sobre uma boneca ou sobre o trabalho das Miranas."

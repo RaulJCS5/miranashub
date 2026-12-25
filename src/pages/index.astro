@@ -13,12 +13,14 @@ import {
   siteDescription,
 } from "../lib/brand";
 
-const { dolls, collections } = await getCatalog();
-const season = collections.find(({ seasonal }) => seasonal);
-const seasonalDolls = season
-  ? dolls.filter(({ collectionId }) => collectionId === season.id)
-  : [];
-const featured = dolls.find(({ featured }) => featured) ?? dolls[0];
+const {
+  dolls,
+  dollsByCollection,
+  featuredDoll: featured,
+  seasonalCollections,
+} = await getCatalog();
+const season = seasonalCollections[0];
+const seasonalDolls = season ? (dollsByCollection.get(season.id) ?? []) : [];
 const firstPhoto = featured?.images[0];
 const detail = dolls.find(({ id }) => id === "miranas-bailarina")?.images[0];
 
