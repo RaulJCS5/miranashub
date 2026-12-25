@@ -27,11 +27,11 @@ O comando `build:pages` executa `npm ci --include=dev`, `astro build` e a valida
 
 | Variável                  | Production                     | Preview            |
 | ------------------------- | ------------------------------ | ------------------ |
-| `NODE_VERSION`            | `22.24.0`                      | `22.24.0`          |
+| `NODE_VERSION`            | `26.15.1`                      | `26.15.1`          |
 | `SKIP_DEPENDENCY_INSTALL` | `1`                            | `1`                |
 | `MIRANAS_SITE_URL`        | `https://miranas.dosantos.org` | Deixar por definir |
 
-O Node 22.24.0 inclui npm 10.9.9. Na imagem v3, a versão do npm acompanha a versão do Node. [Distribuição oficial do Node 22.24.0](https://nodejs.org/pt/download/archive/v22.24.0).
+Usa a imagem v3. Confirma que qualquer valor de `NODE_VERSION` no painel coincide com `.nvmrc` em produção e em preview. Se o painel não definir esta variável, o Pages lê a versão em `.nvmrc`. O Node 26.15.1 LTS inclui npm 11.21.3. Na imagem v3, a versão do npm acompanha a versão do Node. [Distribuição oficial do Node 26.15.1](https://nodejs.org/pt/download/archive/v26.15.1).
 
 A integração fornece `CF_PAGES`, `CF_PAGES_BRANCH` e `CF_PAGES_COMMIT_SHA`. O Astro exige a origem oficial nos builds Pages de `main`. As restantes branches geram HTML e cabeçalhos com `noindex`, mesmo se receberem a variável de produção. Também há regras `X-Robots-Tag` para o domínio público padrão e os aliases de preview do Pages. O `robots.txt` permite a leitura da diretiva. Para restringir o acesso humano ao preview, configura Cloudflare Access. [Variáveis do Pages](https://developers.cloudflare.com/pages/configuration/build-configuration/#environment-variables) · [Previews do Pages](https://developers.cloudflare.com/pages/configuration/preview-deployments/).
 
