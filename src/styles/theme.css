@@ -1,0 +1,48 @@
+/* O esquema nativo acompanha o dispositivo até existir uma escolha explícita. */
+:root {
+  color-scheme: light dark;
+  --page: #faf7f2;
+  --surface: #fffcf8;
+  --selection: #f09fd1;
+  --surface-story: #f8e5ed;
+  --surface-photo: #f3d9e7;
+  --surface-control: #f1e8e2;
+  --surface-season: #edf0e9;
+  --text: #55463f;
+  --heading: #322720;
+  --accent: #824260;
+  --focus: #824260;
+  --text-on-selection: #322720;
+  --button: #322720;
+  --button-hover: #824260;
+  --button-text: #faf7f2;
+  background: var(--page);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@supports (color: light-dark(black, white)) {
+  :root {
+    --page: light-dark(#faf7f2, #191619);
+    --surface: light-dark(#fffcf8, #211c21);
+    --selection: light-dark(#f09fd1, #edb8ca);
+    --surface-story: light-dark(#f8e5ed, #2b2229);
+    --surface-photo: light-dark(#f3d9e7, #302630);
+    --surface-control: light-dark(#f1e8e2, #322a31);
+    --surface-season: light-dark(#edf0e9, #232823);
+    --text: light-dark(#55463f, #c8bbc2);
+    --heading: light-dark(#322720, #f5eef1);
+    --accent: light-dark(#824260, #edb8ca);
+    --focus: light-dark(#824260, #edb8ca);
+    --text-on-selection: light-dark(#322720, #291c25);
+    --button: light-dark(#322720, #dca0b5);
+    --button-hover: light-dark(#824260, #edb8ca);
+    --button-text: light-dark(#faf7f2, #291c25);
+  }
+}

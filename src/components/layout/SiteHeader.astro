@@ -1,5 +1,6 @@
 ---
 import Wordmark from "../brand/Wordmark.astro";
+import ThemePicker from "./ThemePicker.astro";
 
 const { path } = Astro.props as { path: string };
 
@@ -31,24 +32,27 @@ const links = [
         </a>
       ))}
     </nav>
-    <details class="mobile-menu">
-      <summary>Menu</summary>
-      <nav aria-label="Navegação principal">
-        {links.map(({ href, label }) => (
-          <a
-            href={href}
-            aria-current={
-              path === href
-                ? "page"
-                : path.startsWith(href)
-                  ? "location"
-                  : undefined
-            }
-          >
-            {label}
-          </a>
-        ))}
-      </nav>
-    </details>
+    <div class="header-controls">
+      <ThemePicker />
+      <details class="mobile-menu">
+        <summary>Menu</summary>
+        <nav aria-label="Navegação principal">
+          {links.map(({ href, label }) => (
+            <a
+              href={href}
+              aria-current={
+                path === href
+                  ? "page"
+                  : path.startsWith(href)
+                    ? "location"
+                    : undefined
+              }
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+      </details>
+    </div>
   </div>
 </header>

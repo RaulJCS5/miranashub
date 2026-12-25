@@ -377,9 +377,22 @@ test("o artefacto pode ser servido estaticamente na Cloudflare Pages", async () 
     );
     assert.deepEqual(querySelectorAll(tree, "style"), [], route);
     assert.deepEqual(querySelectorAll(tree, "[style]"), [], route);
+    const scripts = querySelectorAll(tree, "script");
+    const themeScripts = scripts.filter(
+      ({ attributes }) => attributes.src === "/theme.js",
+    );
+    assert.equal(themeScripts.length, 1, route);
+    assert.deepEqual(themeScripts[0].attributes, { src: "/theme.js" }, route);
     assert.ok(
-      attributes(tree, "script", "type").every(
-        (type) => type === "application/ld+json",
+      markup.indexOf('<script src="/theme.js">') <
+        markup.indexOf('rel="stylesheet"'),
+      route,
+    );
+    assert.ok(
+      scripts.every(
+        ({ attributes }) =>
+          attributes.src === "/theme.js" ||
+          (attributes.type === "application/ld+json" && !attributes.src),
       ),
       route,
     );
