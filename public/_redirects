@@ -1,3 +1,4 @@
 /brand/favicon.ico /favicon.ico 301
 /brand/favicon.svg /brand/tab-icon.svg 301
 /sitemap.xml /sitemap-index.xml 301
+/contactos/ /contacta-nos/ 301

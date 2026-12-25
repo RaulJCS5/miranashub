@@ -4,7 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ActionLink from "../../components/ui/ActionLink.astro";
 import DollPhoto from "../../features/catalog/DollPhoto.astro";
 import { collectionPath } from "../../features/catalog/paths";
-import { contactMailto } from "../../lib/contact";
+import { contactForDoll } from "../../lib/contact";
 import {
   getCatalog,
   type Doll,
@@ -31,7 +31,7 @@ interface Props {
 
 const { doll, collection } = Astro.props;
 const { title, description, images, materials, dimensions, details } = doll;
-const enquiry = contactMailto(`Miranas: ${title}`);
+const enquiry = contactForDoll(doll.slug);
 ---
 
 <BaseLayout title={title} description={description} image={images[0]}>
@@ -70,13 +70,9 @@ const enquiry = contactMailto(`Miranas: ${title}`);
             ))}
           </ul>
         )}
-        {enquiry ? (
-          <ActionLink href={enquiry} style="button">
-            Pedir informações por email
-          </ActionLink>
-        ) : (
-          <ActionLink href="/contactos/">Contactos da Miranas</ActionLink>
-        )}
+        <ActionLink href={enquiry} style="button">
+          Pedir informações
+        </ActionLink>
       </header>
       <section class="doll-gallery" aria-label="Galeria">
         {images.map((image, index) => (

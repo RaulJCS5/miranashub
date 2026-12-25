@@ -4,6 +4,14 @@ import { test } from "node:test";
 import { ELEMENT_NODE, parse, walkSync } from "ultrahtml";
 import { querySelectorAll } from "ultrahtml/selector";
 import { collectionPath, dollPath } from "../../src/features/catalog/paths.ts";
+import {
+  contactEmail,
+  contactEndpoint,
+  contactForDoll,
+  contactPath,
+  privacyPath,
+} from "../../src/lib/contact.ts";
+import { socialLinks } from "../../src/lib/social.ts";
 import { officialSiteOrigin } from "../../src/lib/site-origin.mjs";
 import { contentFixture, editorialRoutes } from "../content-fixtures.mjs";
 
@@ -152,22 +160,7 @@ test("a abertura liga a montra, apresenta a seleção e mantém as bonecas de Na
 });
 
 test("cada ficha permite abrir as fotografias e encontrar os contactos", async () => {
-  const contacts = await document("/contactos/");
-  const emailLinks = attributes(contacts, 'main a[href^="mailto:"]', "href");
-  assert.ok(emailLinks.length <= 1);
-  const [emailLink] = emailLinks;
-  const configuredEmail = process.env.MIRANAS_CONTACT_EMAIL?.trim();
-  if (configuredEmail) {
-    assert.ok(emailLink);
-    assert.equal(
-      decodeURIComponent(new URL(emailLink).pathname),
-      configuredEmail,
-    );
-  } else if (configuredEmail === "") {
-    assert.equal(emailLink, undefined);
-  }
-
-  for (const { slug, title, images } of publicDolls) {
+  for (const { slug, images } of publicDolls) {
     const route = dollPath(slug);
     const tree = await document(route);
     const photos = attributes(tree, ".doll-gallery .photo-enlarge", "href");
@@ -179,17 +172,49 @@ test("cada ficha permite abrir as fotografias e encontrar os contactos", async (
       route,
     );
     const [action] = attributes(tree, ".doll-intro .action", "href");
-    if (emailLink) {
-      const email = new URL(action);
-      assert.equal(email.protocol, "mailto:", route);
-      assert.equal(email.pathname, new URL(emailLink).pathname, route);
+    assert.equal(action?.replaceAll("&amp;", "&"), contactForDoll(slug), route);
+  }
+});
+
+test("o formulário e o rodapé usam as ligações públicas configuradas", async () => {
+  const contacts = await document(contactPath);
+  assert.deepEqual(attributes(contacts, "main form", "action"), [
+    contactEndpoint,
+  ]);
+  assert.deepEqual(attributes(contacts, "main form", "method"), ["post"]);
+  assert.equal(querySelectorAll(contacts, "main fieldset[disabled]").length, 1);
+  assert.equal(
+    querySelectorAll(contacts, 'main button[type="submit"][disabled]').length,
+    1,
+  );
+  assert.deepEqual(attributes(contacts, 'main a[href^="mailto:"]', "href"), [
+    `mailto:${contactEmail}`,
+  ]);
+  assert.deepEqual(attributes(contacts, ".contact-privacy a", "href"), [
+    privacyPath,
+  ]);
+  const enabled = socialLinks.filter(({ enabled }) => enabled);
+  for (const route of routes) {
+    const tree = await document(route);
+    const links = querySelectorAll(tree, ".footer-social a");
+    assert.deepEqual(
+      links.map(({ attributes }) => attributes.href),
+      enabled.map(({ href }) => href),
+      route,
+    );
+    for (const [index, { attributes }] of links.entries()) {
+      assert.equal(attributes.target, "_blank");
+      assert.deepEqual(attributes.rel?.split(" ").sort(), [
+        "noopener",
+        "noreferrer",
+      ]);
+      assert.ok(attributes["aria-label"]);
       assert.equal(
-        email.searchParams.get("subject"),
-        `Miranas: ${title}`,
-        route,
+        attributes["data-temporary"],
+        enabled[index].temporary ? "true" : undefined,
       );
-    } else {
-      assert.equal(action, "/contactos/", route);
+      if (enabled[index].temporary)
+        assert.match(attributes["aria-label"], /temporária/);
     }
   }
 });
@@ -315,18 +340,30 @@ test("robots, canónicos e sitemap são coerentes com a origem do build", async 
   assert.deepEqual(sitemapUrls.sort(), canonicals.sort());
 });
 
-test("o artefacto pode ser servido estaticamente na Cloudflare Pages", async () => {
+test("o artefacto pode ser servido por Workers Static Assets", async () => {
   const headers = await readFile(new URL("_headers", dist), "utf8");
   const redirects = await readFile(new URL("_redirects", dist), "utf8");
   const home = await document("/");
   const canonical = attributes(home, 'link[rel="canonical"]', "href")[0];
   const global = headers.split(/\r?\n\r?\n/)[0];
 
-  if (process.env.CF_PAGES === "1") {
+  if (process.env.WORKERS_CI === "1") {
+    assert.equal(Boolean(canonical), process.env.WORKERS_CI_BRANCH === "main");
+  } else if (process.env.CF_PAGES === "1") {
     assert.equal(Boolean(canonical), process.env.CF_PAGES_BRANCH === "main");
   }
 
   assert.match(global, /Content-Security-Policy: .*frame-ancestors 'none'/);
+  assert.doesNotMatch(global, /challenges\.cloudflare\.com/);
+  const contactHeaders = headers
+    .split(/\r?\n\r?\n/)
+    .find((block) => block.startsWith("/contacta-nos/*"));
+  assert.match(contactHeaders ?? "", /! Content-Security-Policy/);
+  assert.match(
+    contactHeaders ?? "",
+    /script-src 'self' https:\/\/challenges.cloudflare.com; frame-src https:\/\/challenges.cloudflare.com/,
+  );
+  assert.match(redirects, /^\/contactos\/ \/contacta-nos\/ 301$/m);
   assert.doesNotMatch(global, /'unsafe-inline'/);
   assert.match(global, /Cache-Control: public, max-age=0, must-revalidate/);
   assert.match(
@@ -406,6 +443,9 @@ test("o artefacto pode ser servido estaticamente na Cloudflare Pages", async () 
         ({ attributes }) =>
           attributes.src === "/theme.js" ||
           attributes.src === "/mobile-navigation.js" ||
+          (route === contactPath &&
+            attributes.src === "/contact-form.js" &&
+            Object.hasOwn(attributes, "defer")) ||
           (attributes.type === "application/ld+json" && !attributes.src),
       ),
       route,

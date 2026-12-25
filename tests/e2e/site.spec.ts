@@ -101,20 +101,13 @@ test("abre fotografias e encontra contactos a partir de uma ficha", async ({
   const response = await page.request.get(image ?? "");
   expect(response.ok()).toBe(true);
   expect(response.headers()["content-type"]).toContain("image/webp");
-  const contactAction = page.locator(".doll-intro .action");
-  const contactHref = await contactAction.getAttribute("href");
-  if (contactHref?.startsWith("mailto:")) {
-    await expect(contactAction).toHaveText("Pedir informações por email");
-    expect(new URL(contactHref).searchParams.get("subject")).toBe(
-      "Miranas: Natal com fitas vermelhas",
-    );
-  } else {
-    await contactAction.click();
-    await expect(page).toHaveURL("/contactos/");
-    await expect(
-      page.getByText("Ainda não há um canal de contacto publicado neste site."),
-    ).toBeVisible();
-  }
+  await page.getByRole("link", { name: "Pedir informações" }).click();
+  await expect(page).toHaveURL(
+    /\/contacta-nos\/\?assunto=boneca&criacao=natal-fitas-vermelhas$/,
+  );
+  await expect(
+    page.getByRole("heading", { name: "Fala connosco" }),
+  ).toBeVisible();
 });
 
 test("o menu móvel e o atalho para o conteúdo funcionam por teclado, sem JavaScript", async ({
@@ -246,7 +239,7 @@ test("o menu por toque abre a coleção de Natal no perfil de iPhone", async ({
   await expect(
     page
       .getByRole("navigation", { name: "Navegação principal" })
-      .getByRole("link", { name: "Contactos" }),
+      .getByRole("link", { name: "Contacta-nos" }),
   ).toBeVisible();
   expect(
     await page.evaluate(
@@ -257,8 +250,8 @@ test("o menu por toque abre a coleção de Natal no perfil de iPhone", async ({
 });
 
 test("contactos e montra mantêm o âmbito editorial", async ({ page }) => {
-  await page.goto("/contactos/");
-  await expect(page.locator("form, a[href^='tel:']")).toHaveCount(0);
+  await page.goto("/contacta-nos/");
+  await expect(page.locator("a[href^='tel:']")).toHaveCount(0);
   await page.goto("/bonecas/");
   await expect(
     page.getByText(/checkout|carrinho|iniciar sessão|\d+[,.]\d{2}\s?€/i),

@@ -20,7 +20,11 @@ export default defineConfig(
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,
   {
-    files: ["public/theme.js", "public/mobile-navigation.js"],
+    files: [
+      "public/theme.js",
+      "public/mobile-navigation.js",
+      "public/contact-form.js",
+    ],
     languageOptions: { globals: globals.browser },
   },
   {

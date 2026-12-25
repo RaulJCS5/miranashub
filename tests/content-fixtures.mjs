@@ -48,5 +48,6 @@ export const editorialRoutes = [
   "/epocas-especiais/",
   "/a-nossa-historia/",
   "/processo/",
-  "/contactos/",
+  "/contacta-nos/",
+  "/privacidade/",
 ];

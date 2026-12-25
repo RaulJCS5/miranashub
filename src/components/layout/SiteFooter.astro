@@ -1,6 +1,11 @@
 ---
 import Wordmark from "../brand/Wordmark.astro";
 import { signature } from "../../lib/brand";
+import { contactPath, privacyPath } from "../../lib/contact";
+import { socialLinks } from "../../lib/social";
+
+const networks = socialLinks.filter(({ enabled }) => enabled);
+const year = new Date().getUTCFullYear();
 ---
 
 <footer class="site-footer">
@@ -8,13 +13,42 @@ import { signature } from "../../lib/brand";
     <div class="footer-brand">
       <Wordmark />
       <p>{signature}</p>
+      {networks.length > 0 && (
+        <nav class="footer-social" aria-label="Redes sociais">
+          <ul role="list">
+            {networks.map(({ icon, label, href, temporary }) => (
+              <li>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${label}${temporary ? " (ligação temporária)" : ""}, abre num novo separador`}
+                  data-temporary={temporary ? "true" : undefined}
+                >
+                  <img
+                    src={`/social/${icon}.svg`}
+                    alt=""
+                    width="22"
+                    height="22"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+          {networks.some(({ temporary }) => temporary) && (
+            <p>Ligações temporárias às plataformas.</p>
+          )}
+        </nav>
+      )}
     </div>
-    <nav aria-label="Explorar o site">
+    <nav class="footer-links" aria-label="Explorar o site">
       <a href="/bonecas/">As bonecas</a>
       <a href="/colecoes/">Coleções</a>
       <a href="/processo/">O processo</a>
       <a href="/a-nossa-historia/">A nossa história</a>
-      <a href="/contactos/">Contactos</a>
+      <a href={contactPath}>Contacta-nos</a>
+      <a href={privacyPath}>Política de privacidade</a>
     </nav>
+    <small class="footer-copyright">© {year} Miranas</small>
   </div>
 </footer>

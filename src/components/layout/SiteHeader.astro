@@ -1,6 +1,7 @@
 ---
 import Wordmark from "../brand/Wordmark.astro";
 import ThemePicker from "./ThemePicker.astro";
+import { contactPath } from "../../lib/contact";
 
 const { path } = Astro.props as { path: string };
 
@@ -9,7 +10,7 @@ const links = [
   { href: "/colecoes/", label: "Coleções" },
   { href: "/epocas-especiais/", label: "Épocas especiais" },
   { href: "/a-nossa-historia/", label: "A nossa história" },
-  { href: "/contactos/", label: "Contactos" },
+  { href: contactPath, label: "Contacta-nos" },
 ];
 ---
 

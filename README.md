@@ -12,18 +12,17 @@ npm ci
 npm run dev
 ```
 
-| Comando                | Resultado                                                |
-| ---------------------- | -------------------------------------------------------- |
-| `npm run build:pages`  | Instala pelo lockfile, gera o site e valida o artefacto. |
-| `npm run build`        | Gera o site em `dist/`.                                  |
-| `npm run preview`      | Serve o último build localmente.                         |
-| `npm run lint`         | Verifica o código com ESLint.                            |
-| `npm run format`       | Aplica a formatação do projeto.                          |
-| `npm run format:check` | Verifica a formatação.                                   |
-| `npm run check`        | Verifica os tipos e os componentes Astro.                |
-| `npm test`             | Executa os testes unitários.                             |
-| `npm run test:build`   | Confirma catálogo, links, imagens e SEO em `dist/`.      |
-| `npm run test:e2e`     | Testa o build em Chromium, Firefox e WebKit.             |
+| Comando                | Resultado                                           |
+| ---------------------- | --------------------------------------------------- |
+| `npm run build`        | Gera o site em `dist/`.                             |
+| `npm run preview`      | Serve o último build localmente.                    |
+| `npm run lint`         | Verifica o código com ESLint.                       |
+| `npm run format`       | Aplica a formatação do projeto.                     |
+| `npm run format:check` | Verifica a formatação.                              |
+| `npm run check`        | Verifica os tipos e os componentes Astro.           |
+| `npm test`             | Executa os testes unitários.                        |
+| `npm run test:build`   | Confirma catálogo, links, imagens e SEO em `dist/`. |
+| `npm run test:e2e`     | Testa o build em Chromium, Firefox e WebKit.        |
 
 Antes dos testes do build e dos E2E executa `npm run build`. Para os E2E, instala também os browsers com `npx playwright install chromium firefox webkit`. Antes do primeiro PR, executa também `npm run format` com as dependências instaladas.
 
@@ -36,7 +35,8 @@ Antes dos testes do build e dos E2E executa `npm run build`. Para os E2E, instal
 - [Sistema de design](docs/design/DESIGN_SYSTEM.md)
 - [Contribuir](CONTRIBUTING.md)
 - [GitHub e regras da main](docs/deployment/GITHUB_RULESETS.md)
-- [Publicar através do Cloudflare Pages](docs/DEPLOYMENT.md)
+- [Publicar através do Cloudflare Workers](docs/DEPLOYMENT.md)
+- [Configurar contactos, email e redes sociais](docs/EMAIL-SETUP.md)
 - [Evolução do projeto](docs/roadmap/ROADMAP.md)
 
 ## Validação das dependências

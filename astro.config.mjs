@@ -14,6 +14,8 @@ const variables = loadEnv(
 );
 const site = resolveSiteOrigin({
   siteUrl: variables.MIRANAS_SITE_URL,
+  workers: process.env.WORKERS_CI,
+  workersBranch: process.env.WORKERS_CI_BRANCH,
   pages: process.env.CF_PAGES,
   branch: process.env.CF_PAGES_BRANCH,
 });
@@ -61,7 +63,12 @@ export default defineConfig({
   integrations: site ? [sitemapIntegration] : [previewHeaders],
   env: {
     schema: {
-      MIRANAS_CONTACT_EMAIL: envField.string({
+      MIRANAS_TURNSTILE_SITE_KEY: envField.string({
+        context: "server",
+        access: "public",
+        optional: true,
+      }),
+      MIRANAS_PRIVACY_CONTROLLER: envField.string({
         context: "server",
         access: "public",
         optional: true,

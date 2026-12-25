@@ -185,3 +185,24 @@ describe("origem de publicação na Cloudflare Pages", () => {
     );
   });
 });
+
+describe("origem de publicação no Workers Builds", () => {
+  it("usa a origem oficial na main sem configuração no painel", () => {
+    expect(resolveSiteOrigin({ workers: "1", workersBranch: "main" })).toBe(
+      officialSiteOrigin,
+    );
+  });
+
+  it.each(["feat/contact-and-social-integration", undefined])(
+    "mantém o build fora do índice para a branch %s",
+    (workersBranch) => {
+      expect(
+        resolveSiteOrigin({
+          workers: "1",
+          workersBranch,
+          siteUrl: officialSiteOrigin,
+        }),
+      ).toBeUndefined();
+    },
+  );
+});

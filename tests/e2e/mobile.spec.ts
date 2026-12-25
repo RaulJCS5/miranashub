@@ -126,10 +126,10 @@ for (const [colorScheme, background] of themes) {
         landscape.viewport.height - 24,
       );
       await mobileNav
-        .getByRole("link", { name: "Contactos" })
+        .getByRole("link", { name: "Contacta-nos" })
         .scrollIntoViewIfNeeded();
       await expect(
-        mobileNav.getByRole("link", { name: "Contactos" }),
+        mobileNav.getByRole("link", { name: "Contacta-nos" }),
       ).toBeInViewport();
       await expectNoOverflow(page);
       await testInfo.attach("menu-em-paisagem", {
