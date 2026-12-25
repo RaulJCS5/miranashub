@@ -20,6 +20,10 @@ export default defineConfig(
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,
   {
+    files: ["public/theme.js"],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     files: ["**/*.{astro,ts,mjs}"],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },

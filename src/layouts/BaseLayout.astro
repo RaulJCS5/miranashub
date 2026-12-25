@@ -50,7 +50,20 @@ const socialUrl =
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#faf7f2" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#faf7f2"
+      media="(prefers-color-scheme: light)"
+      data-theme-color="light"
+    />
+    <meta
+      name="theme-color"
+      content="#191619"
+      media="(prefers-color-scheme: dark)"
+      data-theme-color="dark"
+    />
+    <script is:inline src="/theme.js"></script>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta
@@ -60,9 +73,10 @@ const socialUrl =
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link
       rel="icon"
-      href="/brand/logo-pink.svg?v=heart"
+      href="/brand/tab-icon-light.svg"
       type="image/svg+xml"
       sizes="any"
+      media="(prefers-color-scheme: light)"
     />
     <link
       rel="icon"

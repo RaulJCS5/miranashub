@@ -31,7 +31,7 @@ test("navega da montra para a Bailarina e confirma os pormenores publicados", as
   );
   expect(icons).toEqual([
     "/favicon.ico",
-    "/brand/logo-pink.svg?v=heart",
+    "/brand/tab-icon-light.svg",
     "/brand/tab-icon.svg",
     "/brand/apple-touch-icon.png",
   ]);
@@ -168,6 +168,9 @@ for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
   test(`rotas, imagens, links e dimensões a ${width}px`, async ({ page }) => {
     test.setTimeout(75_000);
     await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({
+      colorScheme: [320, 390, 768, 1440].includes(width) ? "dark" : "light",
+    });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {
