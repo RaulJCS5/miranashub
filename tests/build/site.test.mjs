@@ -152,7 +152,20 @@ test("a abertura liga a montra, apresenta a seleção e mantém as bonecas de Na
 });
 
 test("cada ficha permite abrir as fotografias e encontrar os contactos", async () => {
-  for (const { slug, images } of publicDolls) {
+  const contacts = await document("/contactos/");
+  const emailLinks = attributes(contacts, 'main a[href^="mailto:"]', "href");
+  assert.ok(emailLinks.length <= 1);
+  const [emailLink] = emailLinks;
+  const configuredEmail = process.env.MIRANAS_CONTACT_EMAIL?.trim();
+  if (configuredEmail) {
+    assert.ok(emailLink);
+    assert.equal(
+      decodeURIComponent(new URL(emailLink).pathname),
+      configuredEmail,
+    );
+  }
+
+  for (const { slug, title, images } of publicDolls) {
     const route = dollPath(slug);
     const tree = await document(route);
     const photos = attributes(tree, ".doll-gallery .photo-enlarge", "href");
@@ -163,10 +176,19 @@ test("cada ficha permite abrir as fotografias e encontrar os contactos", async (
       ),
       route,
     );
-    assert.ok(
-      attributes(tree, ".doll-intro a", "href").includes("/contactos/"),
-      route,
-    );
+    const [action] = attributes(tree, ".doll-intro .action", "href");
+    if (emailLink) {
+      const email = new URL(action);
+      assert.equal(email.protocol, "mailto:", route);
+      assert.equal(email.pathname, new URL(emailLink).pathname, route);
+      assert.equal(
+        email.searchParams.get("subject"),
+        `Miranas: ${title}`,
+        route,
+      );
+    } else {
+      assert.equal(action, "/contactos/", route);
+    }
   }
 });
 

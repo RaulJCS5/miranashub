@@ -1,10 +1,10 @@
-# MiranasHub — Master implementation prompt
+# Instruções de implementação do MiranasHub
 
 ## Missão e autonomia
 Atua como arquiteto de software, frontend engineer, designer de marca e responsável pela qualidade. Desenvolve integralmente o projeto na pasta `miranashub`, em português de Portugal. Não te limites a propor um plano: inspeciona a pasta, cria os ficheiros, implementa, instala dependências, executa testes e build, corrige problemas e documenta o resultado. Preserva trabalho existente. Não inventes credenciais nem publiques recursos externos sem autorização. Se uma etapa depender de acesso externo, conclui tudo o que for localmente possível e documenta o bloqueio.
 
 ## Produto e identidade
-Miranas é um projeto familiar de duas artesãs (mãe e tia do proprietário do projeto), que criam manualmente bonecas de tecido, incluindo costura, roupa e acessórios. A assinatura da marca é **«Só têm olhos, porque falam com o coração.»** O website é uma montra institucional e editorial, não uma loja nesta fase. Deve divulgar o trabalho, transmitir carinho, autenticidade e qualidade, e apresentar as criações reais. Não inventar nomes das artesãs, datas, testemunhos, contactos ou coleções existentes.
+Miranas é um projeto familiar de duas artesãs (mãe e tia do proprietário do projeto), que criam manualmente bonecas de tecido, incluindo costura, roupa e acessórios. A assinatura da marca é **«Não têm boca, porque falam com o coração.»** O website é uma montra institucional e editorial, não uma loja nesta fase. Deve divulgar o trabalho, transmitir carinho, autenticidade e qualidade, e apresentar as criações reais. Não inventar nomes das artesãs, datas, testemunhos, contactos ou coleções existentes.
 
 ### Referências obrigatórias
 - `references/miranas-logo.png`: logótipo final aprovado. Preservar exatamente a identidade, silhueta, cabelo, dois olhos, ausência de boca e nariz, braços levantados, saia e pernas alongadas. Não redesenhar nem acrescentar asas. Fundo rosa e traço branco orgânico. É a referência canónica, não uma proposta a substituir.

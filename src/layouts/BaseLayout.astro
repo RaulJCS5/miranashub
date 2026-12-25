@@ -20,7 +20,7 @@ const {
   noIndex = false,
   home = false,
 } = Astro.props;
-const pageTitle = home ? title : `${title} | Miranas`;
+const pageTitle = home ? title : `${title}, Miranas`;
 const canonical =
   Astro.site && !noIndex ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const social =

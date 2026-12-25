@@ -1,5 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { defineConfig } from "astro/config";
+import { defineConfig, envField } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { loadEnv } from "vite";
@@ -59,6 +59,15 @@ export default defineConfig({
   build: { format: "directory", inlineStylesheets: "never" },
   ...(site ? { site } : {}),
   integrations: site ? [sitemapIntegration] : [previewHeaders],
+  env: {
+    schema: {
+      MIRANAS_CONTACT_EMAIL: envField.string({
+        context: "server",
+        access: "public",
+        optional: true,
+      }),
+    },
+  },
   vite: { plugins: [tailwindcss()] },
   devToolbar: { enabled: false },
 });
