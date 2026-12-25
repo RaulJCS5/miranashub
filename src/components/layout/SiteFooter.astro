@@ -1,12 +1,13 @@
 ---
 import Wordmark from "../brand/Wordmark.astro";
+import { signature } from "../../lib/brand";
 ---
 
 <footer class="site-footer">
   <div class="shell footer-inner">
     <div class="footer-brand">
       <Wordmark />
-      <p>Bonecas de tecido feitas à mão.</p>
+      <p>{signature}</p>
     </div>
     <nav aria-label="Explorar o site">
       <a href="/bonecas/">As bonecas</a>

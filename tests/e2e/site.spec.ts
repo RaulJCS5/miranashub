@@ -16,7 +16,7 @@ test("navega da montra para a Bailarina e confirma os pormenores publicados", as
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-PT");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Só têm olhos, porque falam com o coração.",
+    "Não têm boca, porque falam com o coração.",
   );
   await expect(page.locator(".site-header .wordmark img")).toHaveAttribute(
     "src",
@@ -101,11 +101,20 @@ test("abre fotografias e encontra contactos a partir de uma ficha", async ({
   const response = await page.request.get(image ?? "");
   expect(response.ok()).toBe(true);
   expect(response.headers()["content-type"]).toContain("image/webp");
-  await page.getByRole("link", { name: "Contactos da Miranas" }).click();
-  await expect(page).toHaveURL("/contactos/");
-  await expect(
-    page.getByText("Ainda não há um canal de contacto publicado neste site."),
-  ).toBeVisible();
+  const contactAction = page.locator(".doll-intro .action");
+  const contactHref = await contactAction.getAttribute("href");
+  if (contactHref?.startsWith("mailto:")) {
+    await expect(contactAction).toHaveText("Pedir informações por email");
+    expect(new URL(contactHref).searchParams.get("subject")).toBe(
+      "Miranas: Natal com fitas vermelhas",
+    );
+  } else {
+    await contactAction.click();
+    await expect(page).toHaveURL("/contactos/");
+    await expect(
+      page.getByText("Ainda não há um canal de contacto publicado neste site."),
+    ).toBeVisible();
+  }
 });
 
 test("o menu móvel e o atalho para o conteúdo funcionam por teclado, sem JavaScript", async ({
@@ -242,9 +251,7 @@ test("o menu por toque abre a coleção de Natal no perfil de iPhone", async ({
 
 test("contactos e montra mantêm o âmbito editorial", async ({ page }) => {
   await page.goto("/contactos/");
-  await expect(
-    page.locator("form, a[href^='mailto:'], a[href^='tel:']"),
-  ).toHaveCount(0);
+  await expect(page.locator("form, a[href^='tel:']")).toHaveCount(0);
   await page.goto("/bonecas/");
   await expect(
     page.getByText(/checkout|carrinho|iniciar sessão|\d+[,.]\d{2}\s?€/i),

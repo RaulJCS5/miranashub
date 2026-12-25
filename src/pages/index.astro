@@ -7,7 +7,11 @@ import DollPhoto from "../features/catalog/DollPhoto.astro";
 import PhotoDetail from "../features/storytelling/PhotoDetail.astro";
 import { getCatalog } from "../features/catalog/repository";
 import { collectionPath, dollPath } from "../features/catalog/paths";
-import { siteDescription } from "../lib/brand";
+import {
+  signatureEmphasis,
+  signatureLead,
+  siteDescription,
+} from "../lib/brand";
 
 const { dolls, collections } = await getCatalog();
 const season = collections.find(({ seasonal }) => seasonal);
@@ -25,7 +29,7 @@ const selection = ["vestido-marfim", "vestido-vermelho-floral", "vestido-roxo"]
 ---
 
 <BaseLayout
-  title="Miranas — Bonecas de tecido feitas à mão"
+  title="Miranas, bonecas de tecido feitas à mão"
   description={siteDescription}
   image={firstPhoto}
   home
@@ -34,11 +38,9 @@ const selection = ["vestido-marfim", "vestido-vermelho-floral", "vestido-roxo"]
 
   <section class="shell hero" aria-labelledby="assinatura">
     <div class="hero-copy">
-      <p class="eyebrow">
-        <span aria-hidden="true"></span> Bonecas de tecido feitas à mão
-      </p>
+      <p class="eyebrow">Bonecas de tecido feitas à mão</p>
       <h1 id="assinatura">
-        Só têm olhos, <em>porque falam com o coração.</em>
+        {signatureLead} <em>{signatureEmphasis}</em>
       </h1>
       <p class="hero-description">
         Duas artesãs da mesma família cosem as Miranas, da primeira costura à
@@ -61,7 +63,7 @@ const selection = ["vestido-marfim", "vestido-vermelho-floral", "vestido-roxo"]
         class="hero-photo"
       >
         <a slot="caption" class="hero-creation" href={dollPath(featured.slug)}>
-          {featured.title} <span aria-hidden="true">→</span>
+          {featured.title}
         </a>
       </DollPhoto>
     )}
@@ -117,7 +119,7 @@ const selection = ["vestido-marfim", "vestido-vermelho-floral", "vestido-roxo"]
       {detail && <PhotoDetail src={detail.src} />}
       <div class="story-copy" data-scroll>
         <h2 id="pormenores">
-          O cuidado vê-se <em>nos pormenores.</em>
+          O cuidado está <em>nos pormenores.</em>
         </h2>
         <p>
           Um coração bordado, as pregas do tule, as fitas nos pés. Na Bailarina,

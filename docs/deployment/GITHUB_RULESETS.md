@@ -10,7 +10,7 @@ git switch -c feature/initial-website
 
 O commit vazio é a exceção de bootstrap. Depois, inclui a implementação e o lockfile na branch de desenvolvimento. Se já existir histórico, inspeciona `git status`, `git branch` e `git remote -v` e inicia a branch a partir da base existente.
 
-Com acesso de administração ao GitHub, cria um branch ruleset ativo para a `main` em **Settings → Rules → Rulesets**:
+Com acesso de administração ao GitHub, abre **Settings**, entra em **Rules** e escolhe **Rulesets**. Cria um branch ruleset ativo para a `main` com as seguintes regras.
 
 - Exige pull requests.
 - Exige o status check **Qualidade**, do workflow **CI**, publicado por GitHub Actions. Seleciona o nome apresentado no GitHub depois de uma execução. Pede que a branch esteja atualizada.

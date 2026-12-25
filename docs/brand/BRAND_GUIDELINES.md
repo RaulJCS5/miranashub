@@ -1,6 +1,6 @@
 # Identidade Miranas
 
-A assinatura é «Só têm olhos, porque falam com o coração.». O PNG canónico de 1254 × 1254 está em `references/miranas-logo.png` e conserva o desenho aprovado. As variantes de utilização acrescentam um pequeno coração no peito, inspirado no bordado da Bailarina. O nome em texto usa a fonte editorial do site como complemento.
+A assinatura é «Não têm boca, porque falam com o coração.». O PNG canónico de 1254 × 1254 está em `references/miranas-logo.png` e conserva o desenho aprovado. As variantes de utilização acrescentam um pequeno coração no peito, inspirado no bordado da Bailarina. O nome em texto usa a fonte editorial do site como complemento.
 
 | Ficheiro em `public/brand/` | Utilização                                                                                                           |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------- |

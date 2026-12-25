@@ -4,6 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ActionLink from "../../components/ui/ActionLink.astro";
 import DollPhoto from "../../features/catalog/DollPhoto.astro";
 import { collectionPath } from "../../features/catalog/paths";
+import { contactMailto } from "../../lib/contact";
 import {
   getCatalog,
   type Doll,
@@ -28,23 +29,20 @@ interface Props {
 
 const { doll, collection } = Astro.props;
 const { title, description, images, materials, dimensions, details } = doll;
+const enquiry = contactMailto(`Miranas: ${title}`);
 ---
 
 <BaseLayout title={title} description={description} image={images[0]}>
   <article class="shell doll-page">
     <nav class="page-back" aria-label="Percurso">
-      <a href="/bonecas/">
-        <span aria-hidden="true">←</span> As bonecas
-      </a>
+      <a href="/bonecas/">As bonecas</a>
       {collection && (
         <a href={collectionPath(collection.slug)}>{collection.title}</a>
       )}
     </nav>
     <div class="doll-layout">
       <header class="doll-intro">
-        <p class="eyebrow">
-          <span aria-hidden="true"></span> Boneca de tecido
-        </p>
+        <p class="eyebrow">Boneca de tecido</p>
         <h1>{title}</h1>
         <p class="doll-description">{description}</p>
         {(materials || dimensions) && (
@@ -70,7 +68,13 @@ const { title, description, images, materials, dimensions, details } = doll;
             ))}
           </ul>
         )}
-        <ActionLink href="/contactos/">Contactos da Miranas</ActionLink>
+        {enquiry ? (
+          <ActionLink href={enquiry} style="button">
+            Pedir informações por email
+          </ActionLink>
+        ) : (
+          <ActionLink href="/contactos/">Contactos da Miranas</ActionLink>
+        )}
       </header>
       <section class="doll-gallery" aria-label="Galeria">
         {images.map((image, index) => (

@@ -5,7 +5,7 @@ O domínio oficial é **https://miranas.dosantos.org**. O código está no repos
 ## GitHub
 
 1. Confirma que a `main` é a branch predefinida e que o workflow **CI** tem uma execução bem-sucedida.
-2. Em **Settings → Rules → Rulesets**, cria uma regra ativa para `main`. Exige PR e o check **Qualidade** do workflow **CI**. Bloqueia force-push e eliminação da branch. Mantém vazia a lista de bypass quando o plano permitir.
+2. Em **Settings**, abre **Rules** e depois **Rulesets**. Cria uma regra ativa para `main`. Exige PR e o check **Qualidade** do workflow **CI**. Bloqueia force-push e eliminação da branch. Mantém vazia a lista de bypass quando o plano permitir.
 3. Define as aprovações conforme os colaboradores disponíveis. Num projeto individual, usa zero aprovações formais e mantém o PR e a CI obrigatórios. As proteções dependem do plano e da visibilidade do repositório. [Referência de rulesets do GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets).
 
 ## Configuração da Cloudflare Pages
@@ -34,6 +34,8 @@ O comando `build:pages` executa `npm ci --include=dev`, `astro build` e a valida
 Usa a imagem v3. Confirma que qualquer valor de `NODE_VERSION` no painel coincide com `.nvmrc` em produção e em preview. Se o painel não definir esta variável, o Pages lê a versão em `.nvmrc`. O Node 26.15.1 LTS inclui npm 11.21.3. Na imagem v3, a versão do npm acompanha a versão do Node. [Distribuição oficial do Node 26.15.1](https://nodejs.org/pt/download/archive/v26.15.1).
 
 A integração fornece `CF_PAGES`, `CF_PAGES_BRANCH` e `CF_PAGES_COMMIT_SHA`. O Astro exige a origem oficial nos builds Pages de `main`. As restantes branches geram HTML e cabeçalhos com `noindex`, mesmo se receberem a variável de produção. Também há regras `X-Robots-Tag` para o domínio público padrão e os aliases de preview do Pages. O `robots.txt` permite a leitura da diretiva. Para restringir o acesso humano ao preview, configura Cloudflare Access. [Variáveis do Pages](https://developers.cloudflare.com/pages/configuration/build-configuration/#environment-variables) · [Previews do Pages](https://developers.cloudflare.com/pages/configuration/preview-deployments/).
+
+Quando houver um endereço de email autorizado para divulgação, define `MIRANAS_CONTACT_EMAIL` nas variáveis do ambiente de build do Pages. O endereço fica público no HTML e os pedidos abrem na aplicação de email da pessoa que visita o site. Nas fichas, o assunto inclui o nome da boneca. Localmente, usa a mesma variável no terminal ou em `.env`. Quando está por definir, a página de contactos informa que ainda não há um canal publicado.
 
 ## Domínio, DNS e HTTPS
 
