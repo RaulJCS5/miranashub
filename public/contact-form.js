@@ -258,25 +258,23 @@ async function initializeContact(form) {
     }
   }
 
-  if (!window.turnstile?.ready) {
+  if (typeof window.turnstile?.render !== "function") {
     updateChallengeStatus(challengeUnavailable);
     return;
   }
 
-  window.turnstile.ready(() => {
-    try {
-      updateChallengeStatus("A preparar a verificação de segurança.");
-      replaceChallenge();
-    } catch {
-      updateChallengeStatus(challengeUnavailable);
-      return;
-    }
+  try {
+    updateChallengeStatus("A preparar a verificação de segurança.");
+    replaceChallenge();
+  } catch {
+    updateChallengeStatus(challengeUnavailable);
+    return;
+  }
 
-    new MutationObserver(refreshChallenge).observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-    appearance.addEventListener("change", refreshChallenge);
-    new ResizeObserver(refreshChallenge).observe(challenge);
+  new MutationObserver(refreshChallenge).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
   });
+  appearance.addEventListener("change", refreshChallenge);
+  new ResizeObserver(refreshChallenge).observe(challenge);
 }
