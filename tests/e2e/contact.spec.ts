@@ -58,7 +58,9 @@ test("valida os campos e confirma o envio apenas após resposta do endpoint", as
       body: `
         let verify;
         window.turnstile = {
-          ready(callback) { callback(); },
+          ready() {
+            throw new Error("Turnstile.ready não suporta o script carregado em modo assíncrono.");
+          },
           render(element, options) {
             verify = options.callback;
             queueMicrotask(() => verify("token-de-teste"));
