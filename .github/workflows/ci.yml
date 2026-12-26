@@ -37,7 +37,13 @@ jobs:
           WORKERS_CI_BRANCH: chore/ci-preview
           MIRANAS_SITE_URL: https://miranas.dosantos.org
         run: npm run build && npm run test:build
-      - name: Validar o build de produção
+      - name: Validar o build de produção com configuração incompleta
+        env:
+          WORKERS_CI: "1"
+          WORKERS_CI_BRANCH: main
+          PUBLIC_TURNSTILE_SITE_KEY: site-key-de-teste
+        run: npm run build && npm run test:build
+      - name: Validar o build de produção com o formulário configurado
         env:
           WORKERS_CI: "1"
           WORKERS_CI_BRANCH: main

@@ -38,13 +38,13 @@ O Worker omite o corpo das mensagens e os detalhes dos fornecedores nos logs da 
 
 Configura a chave pública do Turnstile e a identificação do responsável nas variáveis de build. Guarda os dois secrets em **Settings → Variables and Secrets** do Worker `miranashub`. O [guia de publicação](DEPLOYMENT.md) indica a configuração base do Worker.
 
-O build de produção da Cloudflare pede `MIRANAS_PRIVACY_CONTROLLER` quando `PUBLIC_TURNSTILE_SITE_KEY` está definida. Com a chave pública por definir, a montra pode ser publicada com o envio pelo formulário indisponível e a ligação de email direto acessível.
+O formulário só carrega o Turnstile quando a chave pública e a identificação do responsável estão definidas. Se faltar uma delas, o build de produção avisa e publica a montra com o envio indisponível e a ligação de email direto acessível.
 
 Quando a política de privacidade estiver confirmada, ativa o envio com `MIRANAS_CONTACT_ENABLED=true` no painel. Esta variável permite suspender só o envio, com `false`, sem recorrer a um deploy Git ou alterar as credenciais. O endpoint público `GET /api/contact` indica apenas disponibilidade. Um HTTP 200 com `{"available":true}` confirma que as configurações de runtime estão presentes.
 
 ### Diagnóstico
 
-- **Campos editáveis e botão indisponível.** Confirma que `PUBLIC_TURNSTILE_SITE_KEY` está nas variáveis de build e que o build ativo foi realizado depois de a definir. Em caso de HTTP 503 na API, valida a ativação, a presença dos dois secrets e o binding `CONTACT_RATE_LIMITER`.
+- **Campos editáveis e botão indisponível.** Confirma que `PUBLIC_TURNSTILE_SITE_KEY` e `MIRANAS_PRIVACY_CONTROLLER` estão nas variáveis de build e que o build ativo foi realizado depois de as definir. Em caso de HTTP 503 na API, valida a ativação, a presença dos dois secrets e o binding `CONTACT_RATE_LIMITER`.
 - **A verificação de segurança falha.** Confirma que a chave pública e a privada pertencem ao mesmo widget Managed e que o widget autoriza `miranas.dosantos.org`. O Worker valida a resposta do Siteverify, o hostname e a ação `miranas_contact` em cada POST. O widget renova desafios expirados.
 - **O envio falha ou demora.** Usa **Logs → Live** do Worker durante um único ensaio autorizado. A mensagem `miranas.contact.service_failure` indica apenas a etapa e o estado HTTP, sem IP, conteúdo, credenciais ou respostas dos fornecedores. No Resend, verifica a permissão de envio da chave e o estado do domínio. Um limite temporário pode exigir nova tentativa. A mesma mensagem conserva a referência, a hora da primeira tentativa e a chave de idempotência durante a nova tentativa. O Resend aceita a chave durante 24 horas.
 - **A página confirma aceitação, mas a mensagem não chegou.** Consulta o evento de envio no Resend e verifica a caixa e o spam no Zoho. A confirmação no site indica que a API do Resend aceitou o pedido. A entrega e a possibilidade de responder confirmam-se na caixa de correio.
