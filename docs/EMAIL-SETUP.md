@@ -38,6 +38,8 @@ O Worker omite o corpo das mensagens e os detalhes dos fornecedores nos logs da 
 
 Configura a chave pública do Turnstile e a identificação do responsável nas variáveis de build. Guarda os dois secrets em **Settings → Variables and Secrets** do Worker `miranashub`. O [guia de publicação](DEPLOYMENT.md) indica a configuração base do Worker.
 
+O build de produção da Cloudflare pede `MIRANAS_PRIVACY_CONTROLLER` quando `PUBLIC_TURNSTILE_SITE_KEY` está definida. Com a chave pública por definir, a montra pode ser publicada com o envio pelo formulário indisponível e a ligação de email direto acessível.
+
 Quando a política de privacidade estiver confirmada, ativa o envio com `MIRANAS_CONTACT_ENABLED=true` no painel. Esta variável permite suspender só o envio, com `false`, sem recorrer a um deploy Git ou alterar as credenciais. O endpoint público `GET /api/contact` indica apenas disponibilidade. Um HTTP 200 com `{"available":true}` confirma que as configurações de runtime estão presentes.
 
 ### Diagnóstico
