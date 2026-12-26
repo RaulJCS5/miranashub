@@ -186,9 +186,10 @@ test("o formulário e o rodapé usam as ligações públicas configuradas", asyn
     assert.equal(querySelectorAll(contacts, `main ${tag}[disabled]`).length, 0);
     assert.equal(querySelectorAll(contacts, `main ${tag}[readonly]`).length, 0);
   }
-  if (process.env.PUBLIC_TURNSTILE_SITE_KEY) {
+  const controller = process.env.MIRANAS_PRIVACY_CONTROLLER?.trim();
+  if (process.env.PUBLIC_TURNSTILE_SITE_KEY !== undefined) {
     assert.deepEqual(attributes(contacts, "main form", "data-site-key"), [
-      process.env.PUBLIC_TURNSTILE_SITE_KEY.trim(),
+      controller ? process.env.PUBLIC_TURNSTILE_SITE_KEY.trim() : "",
     ]);
   }
   assert.equal(
@@ -201,7 +202,6 @@ test("o formulário e o rodapé usam as ligações públicas configuradas", asyn
   assert.deepEqual(attributes(contacts, ".contact-privacy a", "href"), [
     privacyPath,
   ]);
-  const controller = process.env.MIRANAS_PRIVACY_CONTROLLER?.trim();
   if (controller) {
     const [paragraph] = querySelectorAll(
       await document(privacyPath),

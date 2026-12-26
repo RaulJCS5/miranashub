@@ -1,5 +1,8 @@
 ---
-import { PUBLIC_TURNSTILE_SITE_KEY } from "astro:env/server";
+import {
+  MIRANAS_PRIVACY_CONTROLLER,
+  PUBLIC_TURNSTILE_SITE_KEY,
+} from "astro:env/server";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import EditorialIntro from "../components/ui/EditorialIntro.astro";
 import {
@@ -13,6 +16,9 @@ import {
 
 const description =
   "Tens alguma dúvida, gostarias de saber mais sobre as nossas criações ou tens um pedido especial? Entra em contacto connosco.";
+const siteKey = MIRANAS_PRIVACY_CONTROLLER?.trim()
+  ? (PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "")
+  : "";
 ---
 
 <BaseLayout title="Fala connosco" description={description}>
@@ -25,7 +31,7 @@ const description =
       class="contact-form"
       action={contactEndpoint}
       method="post"
-      data-site-key={PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? ""}
+      data-site-key={siteKey}
       data-turnstile-action={turnstileAction}
       data-creation-limit={contactLimits.creation}
     >

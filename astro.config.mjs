@@ -26,8 +26,8 @@ if (site && process.env.WORKERS_CI === "1") {
       "PUBLIC_TURNSTILE_SITE_KEY em falta. O envio pelo formulário ficará indisponível.",
     );
   } else if (!variables.MIRANAS_PRIVACY_CONTROLLER?.trim()) {
-    throw new Error(
-      "MIRANAS_PRIVACY_CONTROLLER deve identificar o responsável pelo tratamento quando PUBLIC_TURNSTILE_SITE_KEY está definida no build de produção.",
+    console.warn(
+      "MIRANAS_PRIVACY_CONTROLLER em falta. O envio pelo formulário ficará indisponível.",
     );
   }
 }
