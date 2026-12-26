@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { test } from "node:test";
-import { ELEMENT_NODE, parse, walkSync } from "ultrahtml";
+import { ELEMENT_NODE, TEXT_NODE, parse, walkSync } from "ultrahtml";
 import { querySelectorAll } from "ultrahtml/selector";
 import { collectionPath, dollPath } from "../../src/features/catalog/paths.ts";
 import {
@@ -201,6 +201,23 @@ test("o formulário e o rodapé usam as ligações públicas configuradas", asyn
   assert.deepEqual(attributes(contacts, ".contact-privacy a", "href"), [
     privacyPath,
   ]);
+  const controller = process.env.MIRANAS_PRIVACY_CONTROLLER?.trim();
+  if (controller) {
+    const [paragraph] = querySelectorAll(
+      await document(privacyPath),
+      ".privacy-copy p",
+    );
+    assert.ok(paragraph, "Falta o parágrafo de identificação do responsável.");
+    const text = paragraph.children
+      .filter((node) => node.type === TEXT_NODE)
+      .map((node) => node.value)
+      .join("")
+      .trim();
+    assert.match(
+      text,
+      /^.+ é responsável pelo tratamento dos dados de contacto da Miranas\./su,
+    );
+  }
   const enabled = socialLinks.filter(({ enabled }) => enabled);
   for (const route of routes) {
     const tree = await document(route);

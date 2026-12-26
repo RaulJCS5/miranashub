@@ -26,6 +26,8 @@ npm run dev
 
 Antes dos testes do build e dos E2E executa `npm run build`. Para os E2E, instala também os browsers com `npx playwright install chromium firefox webkit`. Antes do primeiro PR, executa também `npm run format` com as dependências instaladas.
 
+Se a porta 4321 estiver ocupada, escolhe outra porta para o preview de testes. Por exemplo, executa `PLAYWRIGHT_PORT=4322 npm run test:e2e`.
+
 ## Conteúdo e publicação
 
 - [Adicionar bonecas, fotografias e coleções](docs/architecture/CONTEUDO.md)

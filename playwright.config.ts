@@ -1,6 +1,10 @@
 import { defineConfig } from "@playwright/test";
 
-const baseURL = "http://127.0.0.1:4321";
+const port = Number(process.env.PLAYWRIGHT_PORT ?? 4321);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error("PLAYWRIGHT_PORT deve ser uma porta entre 1 e 65535.");
+}
+const baseURL = `http://127.0.0.1:${port}`;
 const quickProfile = process.env.PLAYWRIGHT_PROFILE === "pr";
 
 export default defineConfig({
@@ -20,7 +24,7 @@ export default defineConfig({
       : undefined,
   })),
   webServer: {
-    command: "npm run preview -- --host 127.0.0.1 --port 4321 --strictPort",
+    command: `npm run preview -- --host 127.0.0.1 --port ${port} --ignore-lock`,
     url: baseURL,
     reuseExistingServer: false,
   },
