@@ -175,7 +175,7 @@ describe("Worker de contacto", () => {
       from: `Miranas <${contactEmail}>`,
       to: [contactEmail],
       reply_to: message.email,
-      subject: "Miranas  Informações sobre uma boneca",
+      subject: "Miranas - Informações sobre uma boneca",
     });
     expect(payload.text).toBe(
       [
