@@ -34,9 +34,7 @@ async function initializeContact(form) {
   let widgetSize;
   let token = "";
   let pending = false;
-  let previousPayload;
-  let requestKey;
-  let submittedAt;
+  let submission;
   let challengeVersion = 0;
   let challengeStatus = "";
 
@@ -47,6 +45,9 @@ async function initializeContact(form) {
 
   const challengeUnavailable =
     "A verificação de segurança está indisponível. Podes enviar um email diretamente.";
+  const deliveryUnconfirmed =
+    "Não foi possível confirmar o envio. Tenta novamente ou envia um email diretamente.";
+  const editableFields = ["name", "email", "phone", "subject", "message"];
 
   function updateChallengeStatus(text) {
     if (!pending && (text || status.textContent === challengeStatus)) {
@@ -130,11 +131,14 @@ async function initializeContact(form) {
 
     const message = readMessage();
     const payload = JSON.stringify(message);
-    if (payload !== previousPayload) {
-      previousPayload = payload;
-      requestKey = crypto.randomUUID();
-      submittedAt = new Date().toISOString();
+    if (payload !== submission?.payload) {
+      submission = {
+        payload,
+        idempotencyKey: crypto.randomUUID(),
+        submittedAt: new Date().toISOString(),
+      };
     }
+    const { idempotencyKey, submittedAt } = submission;
 
     pending = true;
     button.disabled = true;
@@ -151,7 +155,7 @@ async function initializeContact(form) {
         body: JSON.stringify({
           ...message,
           token,
-          idempotencyKey: requestKey,
+          idempotencyKey,
           submittedAt,
         }),
         signal: AbortSignal.timeout(16_000),
@@ -159,47 +163,46 @@ async function initializeContact(form) {
       const result = await response.json();
       if (response.ok && result.sent === true) {
         if (JSON.stringify(readMessage()) === payload) form.reset();
-        previousPayload = undefined;
+        submission = undefined;
         status.textContent =
           "Mensagem aceite para envio. Obrigada pelo contacto.";
-      } else {
-        status.textContent = "";
-        if (result.error === "invalid") {
+        return;
+      }
+
+      status.textContent = "";
+      switch (result.error) {
+        case "invalid":
           for (const name of Array.isArray(result.fields)
             ? result.fields
             : []) {
-            if (
-              !["name", "email", "phone", "subject", "message"].includes(name)
-            )
-              continue;
+            if (!editableFields.includes(name)) continue;
             const control = form.elements.namedItem(name);
             control?.setAttribute("aria-invalid", "true");
             invalidControl ??= control;
           }
           showError("Revê os campos assinalados e tenta novamente.");
-        } else if (result.error === "rate_limit") {
+          break;
+        case "rate_limit":
           showError(
             "Houve várias tentativas recentes. Aguarda um minuto antes de voltar a tentar.",
           );
-        } else if (result.error === "provider_busy") {
+          break;
+        case "provider_busy":
           showError(
             "O serviço de envio está ocupado. Aguarda um momento e tenta novamente.",
           );
-        } else if (result.error === "challenge") {
+          break;
+        case "challenge":
           showError(
             "A verificação de segurança expirou ou falhou. Tenta novamente.",
           );
-        } else {
-          showError(
-            "Não foi possível confirmar o envio. Tenta novamente ou envia um email diretamente.",
-          );
-        }
+          break;
+        default:
+          showError(deliveryUnconfirmed);
       }
     } catch {
       status.textContent = "";
-      showError(
-        "Não foi possível confirmar o envio. Tenta novamente ou envia um email diretamente.",
-      );
+      showError(deliveryUnconfirmed);
     } finally {
       pending = false;
       form.removeAttribute("aria-busy");

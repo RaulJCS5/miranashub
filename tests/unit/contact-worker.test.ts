@@ -175,12 +175,26 @@ describe("Worker de contacto", () => {
       from: `Miranas <${contactEmail}>`,
       to: [contactEmail],
       reply_to: message.email,
+      subject: "Miranas  Informações sobre uma boneca",
     });
-    expect(payload.text).toContain(message.message);
-    expect(payload.text).toContain(message.creation);
-    expect(payload.text).toContain("2026-12-25 12:15:00.000");
+    expect(payload.text).toBe(
+      [
+        `Mensagem de ${message.name}`,
+        "",
+        message.message,
+        "",
+        `Email: ${message.email}`,
+        `Telefone: ${message.phone}`,
+        `Referência da criação: ${message.creation}`,
+        "",
+        `Referência do pedido: ${message.idempotencyKey}`,
+        "Primeira tentativa: 25/12/2026, 12:15 UTC",
+      ].join("\n"),
+    );
+    expect(payload.html).toMatch(/<h1>Mensagem de Ana Exemplo<\/h1>\s+<p>/);
+    expect(payload.html).toContain(`<p>${message.message}</p>`);
+    expect(payload.html).toMatch(/<footer>\s+<p><small>Referência do pedido:/);
     expect(payload.html).toContain(message.idempotencyKey);
-    expect(payload.html).toContain(message.message);
   });
 
   it.each([502, 200])(

@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* A interface usa classes próprias. O Tailwind fornece os estilos de base. */
+@import "tailwindcss" source(none);
 @import "./theme.css";
 
 :root {
