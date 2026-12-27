@@ -3,7 +3,7 @@ import {
   officialSiteOrigin,
   readSiteOrigin,
 } from "../../src/lib/site-origin.mjs";
-import { contactEmailTemplate, resendProvider } from "./email";
+import { contactEmailTemplate, sendWithResend } from "./email";
 import { contactRequest, readContactBody } from "./request";
 
 export interface ContactEnv {
@@ -129,9 +129,10 @@ export async function handleContact(
       return reply(422, { error: "challenge" });
 
     stage = "resend";
-    const outcome = await resendProvider(apiKey, fetcher).send(
+    const outcome = await sendWithResend(
       contactEmailTemplate(data.data),
-      data.data.idempotencyKey,
+      { apiKey, idempotencyKey: data.data.idempotencyKey },
+      fetcher,
     );
     if (outcome === "accepted") return reply(200, { sent: true });
     if (outcome === "busy") return serviceFailure(stage, 503, "provider_busy");

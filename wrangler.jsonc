@@ -21,6 +21,18 @@
       "simple": { "limit": 5, "period": 60 },
     },
   ],
+  "previews": {
+    "vars": {
+      "MIRANAS_CONTACT_ENABLED": "false",
+    },
+    "ratelimits": [
+      {
+        "name": "CONTACT_RATE_LIMITER",
+        "namespace_id": "38118",
+        "simple": { "limit": 5, "period": 60 },
+      },
+    ],
+  },
   "observability": {
     "enabled": false,
   },

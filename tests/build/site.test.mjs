@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { ELEMENT_NODE, TEXT_NODE, parse, walkSync } from "ultrahtml";
 import { querySelectorAll } from "ultrahtml/selector";
+import { unstable_readConfig } from "wrangler";
 import { collectionPath, dollPath } from "../../src/features/catalog/paths.ts";
 import {
   contactEmail,
@@ -363,6 +365,24 @@ test("robots, canónicos e sitemap são coerentes com a origem do build", async 
     )
   ).flat();
   assert.deepEqual(sitemapUrls.sort(), canonicals.sort());
+});
+
+test("o preview tem um limitador próprio e o envio desligado", () => {
+  const { ratelimits, previews } = unstable_readConfig({
+    config: fileURLToPath(new URL("../../wrangler.jsonc", import.meta.url)),
+  });
+  const productionLimiter = ratelimits.find(
+    ({ name }) => name === "CONTACT_RATE_LIMITER",
+  );
+  const previewLimiter = previews?.ratelimits?.find(
+    ({ name }) => name === "CONTACT_RATE_LIMITER",
+  );
+
+  assert.ok(productionLimiter);
+  assert.ok(previewLimiter, "Falta CONTACT_RATE_LIMITER em previews.");
+  assert.match(previewLimiter.namespace_id, /^[1-9]\d*$/);
+  assert.notEqual(previewLimiter.namespace_id, productionLimiter.namespace_id);
+  assert.equal(previews.vars?.MIRANAS_CONTACT_ENABLED, "false");
 });
 
 test("o artefacto pode ser servido por Workers Static Assets", async () => {

@@ -14,7 +14,9 @@ Abre **Workers & Pages → miranashub → Settings → Builds**.
 | Build command      | `npm run build`       |
 | Deploy command     | `npx wrangler deploy` |
 
-O Workers Builds instala as dependências antes do build e usa a versão do Wrangler fixada em `package.json`. Se já tiveres definido `SKIP_DEPENDENCY_INSTALL`, apaga essa variável para reativar a instalação automática. O Workers Builds lê o Node de `.nvmrc` e o npm de `package.json`. A `main` usa automaticamente `https://miranas.dosantos.org` para canónicos e sitemap. As outras branches geram páginas com `noindex`. Mantém desativados os builds de outras branches neste Worker enquanto preparas a publicação.
+O Workers Builds instala as dependências antes do build e usa a versão do Wrangler fixada em `package.json`. Se já tiveres definido `SKIP_DEPENDENCY_INSTALL`, apaga essa variável para reativar a instalação automática. O Workers Builds lê o Node de `.nvmrc` e o npm de `package.json`. A `main` usa automaticamente `https://miranas.dosantos.org` para canónicos e sitemap. As outras branches geram páginas com `noindex`.
+
+O comando `npx wrangler preview` usa o bloco `previews` de `wrangler.jsonc`. O preview tem o seu próprio limitador de pedidos e o envio pelo formulário fica desligado.
 
 [Documentação do Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Imagem e variáveis de build](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/)
 
